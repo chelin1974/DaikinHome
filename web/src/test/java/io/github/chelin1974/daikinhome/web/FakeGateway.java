@@ -65,10 +65,10 @@ class FakeGateway implements ThermostatGateway {
     advertisementFailure = null;
     failNextWrite = null;
 
-    DaikinDeviceSummary summary =
+    final var summary =
         new DaikinDeviceSummary("thermostat-1", "Hallway", "ONEPLUS", "3.4.1", "Home");
 
-    DaikinDevice device = new DaikinDevice();
+    final var device = new DaikinDevice();
     device.id = "thermostat-1";
     device.name = "Hallway";
     device.mode = DaikinMode.AUTO;
@@ -122,13 +122,13 @@ class FakeGateway implements ThermostatGateway {
   }
 
   @Override
-  public Optional<DaikinDeviceSummary> device(String deviceId) {
+  public Optional<DaikinDeviceSummary> device(final String deviceId) {
     return Optional.ofNullable(summaries.get(deviceId));
   }
 
   @Override
-  public DaikinDevice state(String deviceId) {
-    DaikinDevice device = devices.get(deviceId);
+  public DaikinDevice state(final String deviceId) {
+    final var device = devices.get(deviceId);
     if (device == null) {
       throw new NoSuchElementException("no thermostat with id " + deviceId);
     }
@@ -136,19 +136,19 @@ class FakeGateway implements ThermostatGateway {
   }
 
   @Override
-  public MspUpdate apply(String deviceId, Desired desired, Anchor anchor) {
-    DaikinDevice current = state(deviceId);
+  public MspUpdate apply(final String deviceId, final Desired desired, final Anchor anchor) {
+    final var current = state(deviceId);
 
     if (failNextWrite != null) {
-      RuntimeException error = failNextWrite.get();
+      final var error = failNextWrite.get();
       failNextWrite = null;
       throw error;
     }
 
-    MspUpdate update = Mapping.buildMspUpdate(current, desired, anchor);
+    final var update = Mapping.buildMspUpdate(current, desired, anchor);
     writes.add(update);
 
-    DaikinDevice applied = current.copy();
+    final var applied = current.copy();
     applied.mode = update.mode();
     applied.heatSetpoint = update.heatSetpoint();
     applied.coolSetpoint = update.coolSetpoint();
@@ -158,7 +158,7 @@ class FakeGateway implements ThermostatGateway {
   }
 
   @Override
-  public void refresh(String deviceId) {
+  public void refresh(final String deviceId) {
     state(deviceId);
     refreshes.add(deviceId);
   }

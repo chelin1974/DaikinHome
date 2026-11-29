@@ -31,7 +31,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("trims names, since Daikin returns some with trailing spaces")
   void trimsNames() {
-    List<DaikinDeviceSummary> devices =
+    final var devices =
         DaikinOneClient.flatten(
             List.of(location(null, summary("1", "East Hallway "), summary("2", "  "))));
     assertEquals("East Hallway", devices.get(0).name());
@@ -39,11 +39,11 @@ class DaikinOneClientTest {
   }
 
   /** The generated listing models, as Daikin returns them. */
-  private static Location location(String name, DeviceSummary... devices) {
+  private static Location location(final String name, final DeviceSummary... devices) {
     return new Location().locationName(name).devices(List.of(devices));
   }
 
-  private static DeviceSummary summary(String id, String name) {
+  private static DeviceSummary summary(final String id, final String name) {
     return new DeviceSummary().id(id).name(name);
   }
 
@@ -75,7 +75,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("exchanges the integrator token before the first API call")
   void authenticatesFirst() {
-    List<DaikinDeviceSummary> devices = client().getDevices();
+    final List<DaikinDeviceSummary> devices = client().getDevices();
 
     assertEquals(1, cloud.tokenRequests.get());
     assertEquals(1, devices.size());
@@ -86,7 +86,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("reuses a valid token across calls")
   void reusesToken() {
-    DaikinOneClient client = client();
+    final var client = client();
     client.getDevices();
     client.getDevices();
 
@@ -96,8 +96,8 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("re-authenticates once the token expires")
   void reauthenticatesOnExpiry() {
-    AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-08-10T12:00:00Z"));
-    DaikinOneClient client = clientBuilder().clock(now::get).build();
+    final var now = new AtomicReference<Instant>(Instant.parse("2026-08-10T12:00:00Z"));
+    final var client = clientBuilder().clock(now::get).build();
 
     client.getDevices();
     now.set(now.get().plus(Duration.ofHours(2)));
@@ -109,15 +109,15 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("collapses concurrent callers onto a single token request")
   void collapsesConcurrentAuth() throws Exception {
-    DaikinOneClient client = client();
+    final var client = client();
 
-    List<Thread> threads =
+    final var threads =
         List.of(
             new Thread(client::getDevices),
             new Thread(client::getDevices),
             new Thread(client::getDevices));
     threads.forEach(Thread::start);
-    for (Thread thread : threads) {
+    for (final var thread : threads) {
       thread.join(10_000);
     }
 
@@ -127,14 +127,14 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("re-authenticates and retries when a token is rejected mid-flight")
   void recoversFromRejectedToken() {
-    DaikinOneClient client = client();
+    final var client = client();
     client.getDevices();
     assertEquals(1, cloud.tokenRequests.get());
 
     // The cloud rotates its token. The client still holds the old one and believes it is
     // valid, so the next call comes back 401 and has to recover on its own.
     cloud.rotateToken("access-2");
-    DaikinDevice device = client.getDevice(cloud.deviceId());
+    final var device = client.getDevice(cloud.deviceId());
 
     assertNotNull(device);
     assertEquals("thermostat-1", device.id);
@@ -144,7 +144,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("surfaces bad credentials without retrying")
   void badCredentialsAreNotRetried() {
-    DaikinOneClient client =
+    final var client =
         DaikinOneClient.builder()
             .apiKey("wrong-key")
             .email("user@example.com")
@@ -168,7 +168,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("parses the full device payload")
   void parsesDevice() {
-    DaikinDevice device = client().getDevice(cloud.deviceId());
+    final var device = client().getDevice(cloud.deviceId());
 
     assertEquals(3, device.mode);
     assertEquals(20.0, device.heatSetpoint);
@@ -188,7 +188,7 @@ class DaikinOneClientTest {
   void keepsUnknownFields() {
     cloud.device.put("fanCirculateSpeedHigh", 3);
 
-    DaikinDevice device = client().getDevice(cloud.deviceId());
+    final var device = client().getDevice(cloud.deviceId());
 
     assertEquals(3, device.getAdditional().get("fanCirculateSpeedHigh"));
   }
@@ -205,7 +205,7 @@ class DaikinOneClientTest {
     cloud.device.put("fanCirculateActive", true);
     cloud.device.put("equipmentCommunication", 0);
 
-    DaikinDevice device = client().getDevice(cloud.deviceId());
+    final var device = client().getDevice(cloud.deviceId());
 
     assertEquals(Boolean.TRUE, device.fanCirculateActive);
     assertEquals(0, device.equipmentCommunication);
@@ -220,7 +220,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("refuses an msp key it cannot send, rather than dropping it")
   void refusesUnknownMspKeys() {
-    DaikinResponseException error =
+    final DaikinResponseException error =
         assertThrows(
             DaikinResponseException.class,
             () -> client().updateDevice(cloud.deviceId(), Map.of("fan", 1)));
@@ -245,7 +245,7 @@ class DaikinOneClientTest {
   void retriesServerErrors() {
     cloud.failNextDeviceReads.set(1);
 
-    DaikinDevice device = client().getDevice(cloud.deviceId());
+    final var device = client().getDevice(cloud.deviceId());
 
     assertEquals("thermostat-1", device.id);
     assertEquals(1, cloud.deviceReads.get());
@@ -255,7 +255,7 @@ class DaikinOneClientTest {
   @DisplayName("gives up after the attempt budget")
   void givesUpEventually() {
     cloud.failNextDeviceReads.set(10);
-    DaikinOneClient client = clientBuilder().maxAttempts(2).build();
+    final var client = clientBuilder().maxAttempts(2).build();
 
     assertThrows(DaikinApiException.class, () -> client.getDevice(cloud.deviceId()));
   }
@@ -265,7 +265,7 @@ class DaikinOneClientTest {
   void doesNotRetryClientErrors() {
     cloud.mspStatus = 400;
 
-    DaikinApiException error =
+    final DaikinApiException error =
         assertThrows(
             DaikinApiException.class,
             () ->
@@ -283,7 +283,7 @@ class DaikinOneClientTest {
   void honoursRetryAfter() {
     cloud.rateLimitNextReadWithRetryAfter = "1";
 
-    DaikinDevice device = client().getDevice(cloud.deviceId());
+    final var device = client().getDevice(cloud.deviceId());
 
     assertEquals("thermostat-1", device.id);
   }
@@ -291,7 +291,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("wraps a connection failure")
   void wrapsNetworkFailures() {
-    DaikinOneClient client =
+    final var client =
         DaikinOneClient.builder()
             .apiKey(FakeDaikinCloud.API_KEY)
             .email("user@example.com")
@@ -310,7 +310,7 @@ class DaikinOneClientTest {
   @DisplayName("URL-encodes device ids")
   void encodesDeviceIds() {
     // A space must become %20, not '+', or the path is wrong.
-    DaikinApiException error =
+    final DaikinApiException error =
         assertThrows(DaikinApiException.class, () -> client().getDevice("a/b c"));
 
     assertEquals(404, error.status());
@@ -320,7 +320,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("flattens the documented location-grouped listing")
   void normalisesLocationGroupedListing() {
-    List<DaikinDeviceSummary> devices =
+    final var devices =
         DaikinOneClient.flatten(
             List.of(
                 location(
@@ -363,7 +363,7 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("reads Retry-After as delta-seconds and as an HTTP date")
   void parsesRetryAfter() {
-    Instant now = Instant.parse("2026-08-10T12:00:00Z");
+    final Instant now = Instant.parse("2026-08-10T12:00:00Z");
 
     assertEquals(
         Duration.ofSeconds(30), DaikinOneClient.parseRetryAfter("30", now).orElseThrow());
@@ -381,12 +381,12 @@ class DaikinOneClientTest {
   @Test
   @DisplayName("keeps a floor between consecutive requests")
   void pacesRequests() {
-    DaikinOneClient client = clientBuilder().minRequestInterval(Duration.ofMillis(300)).build();
+    final var client = clientBuilder().minRequestInterval(Duration.ofMillis(300)).build();
 
-    long start = System.nanoTime();
+    final var start = System.nanoTime();
     client.getDevices(); // token + listing = 2 requests
     client.getDevices(); // 1 more
-    long elapsedMillis = (System.nanoTime() - start) / 1_000_000;
+    final var elapsedMillis = (System.nanoTime() - start) / 1_000_000;
 
     // Three paced requests means at least two gaps of 300ms.
     assertTrue(elapsedMillis >= 600, "expected pacing to take at least 600ms, took " + elapsedMillis);

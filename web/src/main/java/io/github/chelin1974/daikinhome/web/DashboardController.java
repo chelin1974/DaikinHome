@@ -28,7 +28,7 @@ public class DashboardController {
 
   @GetMapping(path = {"/", "/index.html"}, produces = MediaType.TEXT_HTML_VALUE)
   public ResponseEntity<byte[]> page() throws IOException {
-    try (InputStream in = DashboardController.class.getResourceAsStream(PAGE)) {
+    try (var in = DashboardController.class.getResourceAsStream(PAGE)) {
       if (in == null) {
         return ResponseEntity.internalServerError()
             .contentType(MediaType.APPLICATION_JSON)

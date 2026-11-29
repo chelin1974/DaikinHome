@@ -51,15 +51,15 @@ public final class Mapping {
 
     public static final Desired NOTHING = new Desired(null, null, null);
 
-    public static Desired ofMode(int mode) {
+    public static Desired ofMode(final int mode) {
       return new Desired(mode, null, null);
     }
 
-    public static Desired ofHeat(double heatSetpoint) {
+    public static Desired ofHeat(final double heatSetpoint) {
       return new Desired(null, heatSetpoint, null);
     }
 
-    public static Desired ofCool(double coolSetpoint) {
+    public static Desired ofCool(final double coolSetpoint) {
       return new Desired(null, null, coolSetpoint);
     }
 
@@ -68,7 +68,7 @@ public final class Mapping {
     }
 
     /** Later values win, so a second write to the same field replaces the first. */
-    public Desired merge(Desired later) {
+    public Desired merge(final Desired later) {
       return new Desired(
           later.mode != null ? later.mode : mode,
           later.heatSetpoint != null ? later.heatSetpoint : heatSetpoint,
@@ -81,7 +81,7 @@ public final class Mapping {
 
     /** JSON body for {@code PUT /v1/devices/{id}/msp}. */
     public Map<String, Object> toMap() {
-      Map<String, Object> body = new LinkedHashMap<>();
+      final var body = new LinkedHashMap<String, Object>();
       body.put("mode", mode);
       body.put("heatSetpoint", heatSetpoint);
       body.put("coolSetpoint", coolSetpoint);
@@ -89,10 +89,10 @@ public final class Mapping {
     }
   }
 
-  public static SetpointLimits getSetpointLimits(DaikinDevice device) {
-    double minimum = orElse(device.setpointMinimum, DEFAULT_SETPOINT_MINIMUM);
-    double maximum = orElse(device.setpointMaximum, DEFAULT_SETPOINT_MAXIMUM);
-    double delta = Math.max(0, orElse(device.setpointDelta, DEFAULT_SETPOINT_DELTA));
+  public static SetpointLimits getSetpointLimits(final DaikinDevice device) {
+    final var minimum = orElse(device.setpointMinimum, DEFAULT_SETPOINT_MINIMUM);
+    final var maximum = orElse(device.setpointMaximum, DEFAULT_SETPOINT_MAXIMUM);
+    final var delta = Math.max(0, orElse(device.setpointDelta, DEFAULT_SETPOINT_DELTA));
 
     // A thermostat reporting a nonsense envelope should not brick the accessory.
     if (maximum <= minimum) {
@@ -108,9 +108,9 @@ public final class Mapping {
    * (nothing is being heated or cooled); overcool-to-dehumidify reads as COOL, because the
    * compressor is in fact cooling.
    */
-  public static CurrentHeatingCoolingStateEnum toCurrentState(DaikinDevice device) {
+  public static CurrentHeatingCoolingStateEnum toCurrentState(final DaikinDevice device) {
     if (device.equipmentStatus != null) {
-      int equipmentStatus = device.equipmentStatus;
+      final var equipmentStatus = device.equipmentStatus;
       switch (equipmentStatus) {
         case EquipmentStatus.COOL:
         case EquipmentStatus.OVERCOOL_DEHUMIDIFY:
@@ -128,7 +128,7 @@ public final class Mapping {
     // No usable equipmentStatus: fall back to the requested mode, so the tile is not stuck
     // on "Off" while the system is clearly running.
     if (device.mode != null) {
-      int mode = device.mode;
+      final var mode = device.mode;
       switch (mode) {
         case DaikinMode.HEAT:
         case DaikinMode.EMERGENCY_HEAT:
@@ -150,11 +150,11 @@ public final class Mapping {
    * <em>sets</em> emergency heat, so a system in em-heat keeps that mode until it is
    * changed at the thermostat or the user picks a different mode in Home.
    */
-  public static TargetHeatingCoolingStateEnum toTargetState(DaikinDevice device) {
+  public static TargetHeatingCoolingStateEnum toTargetState(final DaikinDevice device) {
     if (device.mode == null) {
       return TargetHeatingCoolingStateEnum.OFF;
     }
-    int mode = device.mode;
+    final var mode = device.mode;
     return switch (mode) {
       case DaikinMode.HEAT, DaikinMode.EMERGENCY_HEAT -> TargetHeatingCoolingStateEnum.HEAT;
       case DaikinMode.COOL -> TargetHeatingCoolingStateEnum.COOL;
@@ -164,7 +164,7 @@ public final class Mapping {
   }
 
   /** HomeKit target state to Daikin mode. */
-  public static int toDaikinMode(TargetHeatingCoolingStateEnum state, DaikinDevice device) {
+  public static int toDaikinMode(final TargetHeatingCoolingStateEnum state, final DaikinDevice device) {
     return switch (state) {
       case HEAT ->
           // Preserve emergency heat: if the system is already in em-heat and the user
@@ -184,9 +184,9 @@ public final class Mapping {
    * <p>In Auto, HomeKit drives the heating and cooling threshold characteristics instead;
    * {@code TargetTemperature} is still required, so report the midpoint.
    */
-  public static double toTargetTemperature(DaikinDevice device) {
-    Double heat = device.heatSetpoint;
-    Double cool = device.coolSetpoint;
+  public static double toTargetTemperature(final DaikinDevice device) {
+    final var heat = device.heatSetpoint;
+    final var cool = device.coolSetpoint;
 
     switch (toTargetState(device)) {
       case HEAT:
@@ -210,21 +210,21 @@ public final class Mapping {
    * {@code setpointDelta}. {@code anchor} names the setpoint the user just moved — the
    * other one gives way when the pair would otherwise violate the delta.
    */
-  public static MspUpdate buildMspUpdate(DaikinDevice device, Desired desired, Anchor anchor) {
-    SetpointLimits limits = getSetpointLimits(device);
-    int mode =
+  public static MspUpdate buildMspUpdate(final DaikinDevice device, final Desired desired, final Anchor anchor) {
+    final SetpointLimits limits = getSetpointLimits(device);
+    final int mode =
         desired.mode() != null
             ? desired.mode()
             : (device.mode != null ? device.mode : DaikinMode.OFF);
 
-    double heat = firstPresent(limits.minimum(), desired.heatSetpoint(), device.heatSetpoint);
-    double cool = firstPresent(limits.maximum(), desired.coolSetpoint(), device.coolSetpoint);
+    var heat = firstPresent(limits.minimum(), desired.heatSetpoint(), device.heatSetpoint);
+    var cool = firstPresent(limits.maximum(), desired.coolSetpoint(), device.coolSetpoint);
 
     heat = clamp(heat, limits.minimum(), limits.maximum());
     cool = clamp(cool, limits.minimum(), limits.maximum());
 
     if (cool - heat < limits.delta()) {
-      Anchor effective = anchor;
+      var effective = anchor;
       if (effective == Anchor.NONE) {
         // Nothing was explicitly moved: keep the setpoint that matters for the mode we
         // are heading into.
@@ -259,8 +259,8 @@ public final class Mapping {
    * needs about 15 seconds before a change is visible, so without this overlay the Home
    * app snaps the dial back to the old value.
    */
-  public static DaikinDevice applyDesired(DaikinDevice device, Desired desired) {
-    DaikinDevice merged = device.copy();
+  public static DaikinDevice applyDesired(final DaikinDevice device, final Desired desired) {
+    final var merged = device.copy();
     if (desired.mode() != null) {
       merged.mode = desired.mode();
     }
@@ -274,7 +274,7 @@ public final class Mapping {
   }
 
   /** Human-readable mode, for log lines. */
-  public static String describeMode(int mode) {
+  public static String describeMode(final int mode) {
     return switch (mode) {
       case DaikinMode.OFF -> "off";
       case DaikinMode.HEAT -> "heat";
@@ -286,24 +286,24 @@ public final class Mapping {
   }
 
   /** HomeKit rejects out-of-range values outright, so clamp before reporting. */
-  public static double clamp(double value, double min, double max) {
+  public static double clamp(final double value, final double min, final double max) {
     if (!Double.isFinite(value)) {
       return min;
     }
     return Math.min(Math.max(value, min), max);
   }
 
-  public static double round1(double value) {
+  public static double round1(final double value) {
     return Math.round(value * 10.0) / 10.0;
   }
 
-  private static double orElse(Double value, double fallback) {
+  private static double orElse(final Double value, final double fallback) {
     return value != null && Double.isFinite(value) ? value : fallback;
   }
 
   /** First candidate that is actually present and finite, else {@code fallback}. */
-  private static double firstPresent(double fallback, Double... candidates) {
-    for (Double candidate : candidates) {
+  private static double firstPresent(final double fallback, final Double... candidates) {
+    for (final var candidate : candidates) {
       if (candidate != null && Double.isFinite(candidate)) {
         return candidate;
       }

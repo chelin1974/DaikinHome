@@ -84,13 +84,13 @@ public final class DaikinThermostat implements ThermostatAccessory {
       new AtomicReference<>();
 
   public DaikinThermostat(
-      int id,
-      DaikinDeviceSummary summary,
-      DaikinDevice initialState,
-      DaikinCloud client,
-      ScheduledExecutorService scheduler,
-      boolean showIndoorHumidity,
-      Runnable requestRefresh) {
+      final int id,
+      final DaikinDeviceSummary summary,
+      final DaikinDevice initialState,
+      final DaikinCloud client,
+      final ScheduledExecutorService scheduler,
+      final boolean showIndoorHumidity,
+      final Runnable requestRefresh) {
     this.id = id;
     this.summary = summary;
     this.state = initialState;
@@ -119,7 +119,7 @@ public final class DaikinThermostat implements ThermostatAccessory {
   }
 
   /** Called by the bridge after every successful poll. */
-  public void applyState(DaikinDevice device) {
+  public void applyState(final DaikinDevice device) {
     this.state = device;
     notifyAll(
         onCurrentTemperature,
@@ -184,8 +184,8 @@ public final class DaikinThermostat implements ThermostatAccessory {
 
   @Override
   public CompletableFuture<Double> getCurrentTemperature() {
-    DaikinDevice device = state;
-    double indoor = device.tempIndoor == null ? 0.0 : device.tempIndoor;
+    final var device = state;
+    final double indoor = device.tempIndoor == null ? 0.0 : device.tempIndoor;
     return CompletableFuture.completedFuture(
         Mapping.clamp(indoor, getMinCurrentTemperature(), getMaxCurrentTemperature()));
   }
@@ -219,7 +219,7 @@ public final class DaikinThermostat implements ThermostatAccessory {
   }
 
   private CompletableFuture<Double> getIndoorHumidity() {
-    Double humidity = state.humIndoor;
+    final var humidity = state.humIndoor;
     return CompletableFuture.completedFuture(
         humidity == null ? 0.0 : Mapping.clamp(Math.round(humidity), 0, 100));
   }
@@ -227,15 +227,15 @@ public final class DaikinThermostat implements ThermostatAccessory {
   // ------------------------------------------------------------------- writes
 
   @Override
-  public void setTargetState(TargetHeatingCoolingStateEnum value) {
-    int mode = Mapping.toDaikinMode(value, state);
+  public void setTargetState(final TargetHeatingCoolingStateEnum value) {
+    final var mode = Mapping.toDaikinMode(value, state);
     log.info("[{}] mode -> {}", displayName(), Mapping.describeMode(mode));
     queue(Desired.ofMode(mode), Anchor.NONE);
   }
 
   @Override
-  public void setTargetTemperature(Double value) {
-    double target = Mapping.round1(value);
+  public void setTargetTemperature(final Double value) {
+    final var target = Mapping.round1(value);
 
     // Outside Auto, the single HomeKit dial drives whichever setpoint the current mode
     // uses. In Auto, Home uses the threshold characteristics, so a write here means the
@@ -244,7 +244,7 @@ public final class DaikinThermostat implements ThermostatAccessory {
       case HEAT -> queue(Desired.ofHeat(target), Anchor.HEAT);
       case COOL -> queue(Desired.ofCool(target), Anchor.COOL);
       default -> {
-        double half = Mapping.getSetpointLimits(view()).delta() / 2;
+        final var half = Mapping.getSetpointLimits(view()).delta() / 2;
         queue(
             new Desired(null, Mapping.round1(target - half), Mapping.round1(target + half)),
             Anchor.NONE);
@@ -253,17 +253,17 @@ public final class DaikinThermostat implements ThermostatAccessory {
   }
 
   @Override
-  public void setTemperatureDisplayUnit(TemperatureDisplayUnitEnum value) {
+  public void setTemperatureDisplayUnit(final TemperatureDisplayUnitEnum value) {
     // Purely a display preference; the Daikin API is Celsius either way.
     this.displayUnit = value;
     fire(onDisplayUnit);
   }
 
-  private void setHeatingThreshold(Double value) {
+  private void setHeatingThreshold(final Double value) {
     queue(Desired.ofHeat(Mapping.round1(value)), Anchor.HEAT);
   }
 
-  private void setCoolingThreshold(Double value) {
+  private void setCoolingThreshold(final Double value) {
     queue(Desired.ofCool(Mapping.round1(value)), Anchor.COOL);
   }
 
@@ -299,8 +299,8 @@ public final class DaikinThermostat implements ThermostatAccessory {
     // Serialised so a REST call and a debounced HomeKit write cannot race to the cloud
     // and leave the two disagreeing about what was sent last.
     synchronized (sendLock) {
-      DaikinDevice current = state;
-      MspUpdate update = Mapping.buildMspUpdate(current, desired, anchor);
+      final var current = state;
+      final MspUpdate update = Mapping.buildMspUpdate(current, desired, anchor);
 
       client.updateDevice(deviceId(), update.toMap());
       log.info(
@@ -311,7 +311,7 @@ public final class DaikinThermostat implements ThermostatAccessory {
           update.coolSetpoint());
 
       // Believe our own write until the poll after the cloud has settled.
-      DaikinDevice applied = current.copy();
+      final var applied = current.copy();
       applied.mode = update.mode();
       applied.heatSetpoint = update.heatSetpoint();
       applied.coolSetpoint = update.coolSetpoint();
@@ -390,27 +390,27 @@ public final class DaikinThermostat implements ThermostatAccessory {
   // ------------------------------------------------------------- subscriptions
 
   @Override
-  public void subscribeCurrentTemperature(HomekitCharacteristicChangeCallback callback) {
+  public void subscribeCurrentTemperature(final HomekitCharacteristicChangeCallback callback) {
     onCurrentTemperature.set(callback);
   }
 
   @Override
-  public void subscribeTargetTemperature(HomekitCharacteristicChangeCallback callback) {
+  public void subscribeTargetTemperature(final HomekitCharacteristicChangeCallback callback) {
     onTargetTemperature.set(callback);
   }
 
   @Override
-  public void subscribeCurrentState(HomekitCharacteristicChangeCallback callback) {
+  public void subscribeCurrentState(final HomekitCharacteristicChangeCallback callback) {
     onCurrentState.set(callback);
   }
 
   @Override
-  public void subscribeTargetState(HomekitCharacteristicChangeCallback callback) {
+  public void subscribeTargetState(final HomekitCharacteristicChangeCallback callback) {
     onTargetState.set(callback);
   }
 
   @Override
-  public void subscribeTemperatureDisplayUnit(HomekitCharacteristicChangeCallback callback) {
+  public void subscribeTemperatureDisplayUnit(final HomekitCharacteristicChangeCallback callback) {
     onDisplayUnit.set(callback);
   }
 
@@ -449,8 +449,8 @@ public final class DaikinThermostat implements ThermostatAccessory {
    */
   @Override
   public Collection<Service> getServices() {
-    SetpointLimits limits = Mapping.getSetpointLimits(state);
-    ThermostatService service = new ThermostatService(this);
+    final SetpointLimits limits = Mapping.getSetpointLimits(state);
+    final var service = new ThermostatService(this);
 
     service.addOptionalCharacteristic(
         new HeatingThresholdTemperatureCharacteristic(
@@ -496,27 +496,27 @@ public final class DaikinThermostat implements ThermostatAccessory {
     return state;
   }
 
-  private double bounded(Double value) {
-    SetpointLimits limits = Mapping.getSetpointLimits(view());
-    double resolved = value == null ? limits.minimum() : value;
+  private double bounded(final Double value) {
+    final SetpointLimits limits = Mapping.getSetpointLimits(view());
+    final double resolved = value == null ? limits.minimum() : value;
     return Mapping.round1(Mapping.clamp(resolved, limits.minimum(), limits.maximum()));
   }
 
   @SafeVarargs
-  private static void notifyAll(AtomicReference<HomekitCharacteristicChangeCallback>... targets) {
-    for (AtomicReference<HomekitCharacteristicChangeCallback> target : targets) {
+  private static void notifyAll(final AtomicReference<HomekitCharacteristicChangeCallback>... targets) {
+    for (final var target : targets) {
       fire(target);
     }
   }
 
-  private static void fire(AtomicReference<HomekitCharacteristicChangeCallback> target) {
-    HomekitCharacteristicChangeCallback callback = target.get();
+  private static void fire(final AtomicReference<HomekitCharacteristicChangeCallback> target) {
+    final var callback = target.get();
     if (callback != null) {
       callback.changed();
     }
   }
 
-  private static void cancel(ScheduledFuture<?> task) {
+  private static void cancel(final ScheduledFuture<?> task) {
     if (task != null) {
       task.cancel(false);
     }

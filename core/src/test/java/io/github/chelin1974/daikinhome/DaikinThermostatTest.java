@@ -70,8 +70,8 @@ class DaikinThermostatTest {
     return thermostat(true);
   }
 
-  private DaikinThermostat thermostat(boolean showIndoorHumidity) {
-    DaikinDevice initial = client.getDevice(cloud.deviceId());
+  private DaikinThermostat thermostat(final boolean showIndoorHumidity) {
+    final var initial = client.getDevice(cloud.deviceId());
     return new DaikinThermostat(
         2,
         new DaikinDeviceSummary("thermostat-1", "Hallway", "ONEPLUS", "3.4.1", "Home"),
@@ -82,8 +82,8 @@ class DaikinThermostatTest {
         refreshRequests::incrementAndGet);
   }
 
-  private static void awaitUntil(BooleanSupplier condition) {
-    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+  private static void awaitUntil(final BooleanSupplier condition) {
+    final var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
     while (!condition.getAsBoolean()) {
       if (System.nanoTime() > deadline) {
         throw new AssertionError("timed out waiting for condition");
@@ -97,7 +97,7 @@ class DaikinThermostatTest {
     }
   }
 
-  private static void sleep(Duration duration) {
+  private static void sleep(final Duration duration) {
     try {
       Thread.sleep(duration.toMillis());
     } catch (InterruptedException e) {
@@ -108,7 +108,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("publishes the thermostat's current state to HomeKit")
   void publishesState() throws Exception {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
 
     assertEquals("Hallway", thermostat.getName().get());
     assertEquals("thermostat-1", thermostat.getSerialNumber().get());
@@ -126,7 +126,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("takes its slider range from the thermostat, not HAP's generic defaults")
   void usesDeviceSetpointRange() {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
 
     assertEquals(10.0, thermostat.getMinTargetTemperature());
     assertEquals(32.2, thermostat.getMaxTargetTemperature());
@@ -135,7 +135,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("coalesces a mode change and a temperature change into one API write")
   void coalescesWrites() {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
 
     thermostat.setTargetState(TargetHeatingCoolingStateEnum.HEAT);
     thermostat.setTargetTemperature(22.5);
@@ -145,7 +145,7 @@ class DaikinThermostatTest {
     sleep(Duration.ofMillis(500));
 
     assertEquals(1, cloud.writes.size());
-    Map<String, Object> write = cloud.writes.get(0);
+    final var write = cloud.writes.get(0);
     assertEquals(DaikinMode.HEAT, write.get("mode"));
     assertEquals(22.5, write.get("heatSetpoint"));
     assertEquals(24.5, write.get("coolSetpoint"));
@@ -154,7 +154,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("shows the new value immediately, before the cloud confirms it")
   void showsWritesOptimistically() throws Exception {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
 
     thermostat.setTargetState(TargetHeatingCoolingStateEnum.COOL);
 
@@ -166,15 +166,15 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("keeps the heat and cool setpoints separated by the reported delta")
   void enforcesSetpointSeparation() {
-    DaikinThermostat thermostat = thermostat();
-    Service service = thermostat.getServices().iterator().next();
+    final var thermostat = thermostat();
+    final var service = thermostat.getServices().iterator().next();
 
     // Drag the heat threshold up past the cool threshold.
     setCharacteristic(service, HeatingThresholdTemperatureCharacteristic.class, 25.0);
 
     awaitUntil(() -> !cloud.writes.isEmpty());
 
-    Map<String, Object> write = cloud.writes.get(0);
+    final var write = cloud.writes.get(0);
     assertEquals(25.0, write.get("heatSetpoint"));
     assertEquals(27.0, write.get("coolSetpoint"));
   }
@@ -182,7 +182,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("reverts the Home app when the thermostat rejects a change")
   void revertsRejectedWrites() throws Exception {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
     cloud.mspStatus = 400;
 
     thermostat.setTargetState(TargetHeatingCoolingStateEnum.OFF);
@@ -203,7 +203,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("re-reads the thermostat after a successful write settles")
   void schedulesSettleRefresh() {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
 
     thermostat.setTargetState(TargetHeatingCoolingStateEnum.HEAT);
     awaitUntil(() -> !cloud.writes.isEmpty());
@@ -217,7 +217,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("exposes the threshold characteristics Auto mode needs")
   void exposesThresholds() {
-    Service service = thermostat().getServices().iterator().next();
+    final var service = thermostat().getServices().iterator().next();
 
     assertTrue(hasCharacteristic(service, HeatingThresholdTemperatureCharacteristic.class));
     assertTrue(hasCharacteristic(service, CoolingThresholdTemperatureCharacteristic.class));
@@ -225,7 +225,7 @@ class DaikinThermostatTest {
 
     // The thresholds must carry the thermostat's own range, not HAP's defaults, or the
     // Home app will happily offer setpoints the thermostat rejects.
-    FloatCharacteristic heating =
+    final FloatCharacteristic heating =
         characteristic(service, HeatingThresholdTemperatureCharacteristic.class);
     assertEquals(10.0, heating.getMinValue());
     assertEquals(32.2, heating.getMaxValue());
@@ -234,7 +234,7 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("omits humidity when it is turned off")
   void omitsHumidityWhenDisabled() {
-    Service service = thermostat(false).getServices().iterator().next();
+    final var service = thermostat(false).getServices().iterator().next();
 
     assertFalse(hasCharacteristic(service, CurrentRelativeHumidityCharacteristic.class));
     assertTrue(hasCharacteristic(service, HeatingThresholdTemperatureCharacteristic.class));
@@ -243,9 +243,9 @@ class DaikinThermostatTest {
   @Test
   @DisplayName("applies a refreshed poll to the characteristics")
   void appliesPolledState() throws Exception {
-    DaikinThermostat thermostat = thermostat();
+    final var thermostat = thermostat();
 
-    DaikinDevice updated = client.getDevice(cloud.deviceId()).copy();
+    final var updated = client.getDevice(cloud.deviceId()).copy();
     updated.tempIndoor = 24.9;
     updated.mode = DaikinMode.COOL;
     thermostat.applyState(updated);
@@ -254,12 +254,12 @@ class DaikinThermostatTest {
     assertEquals(TargetHeatingCoolingStateEnum.COOL, thermostat.getTargetState().get());
   }
 
-  private static boolean hasCharacteristic(Service service, Class<?> type) {
+  private static boolean hasCharacteristic(final Service service, final Class<?> type) {
     return service.getCharacteristics().stream().anyMatch(type::isInstance);
   }
 
-  private static FloatCharacteristic characteristic(Service service, Class<?> type) {
-    List<Characteristic> characteristics = service.getCharacteristics();
+  private static FloatCharacteristic characteristic(final Service service, final Class<?> type) {
+    final List<Characteristic> characteristics = service.getCharacteristics();
     return characteristics.stream()
         .filter(type::isInstance)
         .map(FloatCharacteristic.class::cast)
@@ -267,7 +267,7 @@ class DaikinThermostatTest {
         .orElseThrow(() -> new AssertionError("no " + type.getSimpleName() + " on the service"));
   }
 
-  private static void setCharacteristic(Service service, Class<?> type, double value) {
+  private static void setCharacteristic(final Service service, final Class<?> type, final double value) {
     try {
       characteristic(service, type).setValue(value);
     } catch (Exception e) {

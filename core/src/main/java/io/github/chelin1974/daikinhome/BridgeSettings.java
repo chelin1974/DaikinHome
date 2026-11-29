@@ -55,8 +55,8 @@ public record BridgeSettings(
      * Parses a config value. Accepts the enum names plus the obvious spellings
      * ({@code openapi}, {@code open-api}, {@code skyport}, {@code skyporthome}).
      */
-    public static Backend parse(String value) {
-      String normalised = value.trim().toLowerCase(Locale.ROOT).replaceAll("[\\s_-]", "");
+    public static Backend parse(final String value) {
+      final var normalised = value.trim().toLowerCase(Locale.ROOT).replaceAll("[\\s_-]", "");
       return switch (normalised) {
         case "openapi", "integrator", "integratorapi" -> OPEN_API;
         case "skyport", "skyporthome", "skyportcloud" -> SKYPORT;
@@ -104,18 +104,18 @@ public record BridgeSettings(
 
   /** Thrown when the supplied settings cannot produce a working bridge. */
   public static class SettingsException extends RuntimeException {
-    public SettingsException(String message) {
+    public SettingsException(final String message) {
       super(message);
     }
 
-    public SettingsException(String message, Throwable cause) {
+    public SettingsException(final String message, final Throwable cause) {
       super(message, cause);
     }
   }
 
   /** A configured path: absolute as given, relative against {@code base}. */
-  private static Path resolveAgainst(Path base, String configured) {
-    Path path = Path.of(configured);
+  private static Path resolveAgainst(final Path base, final String configured) {
+    final Path path = Path.of(configured);
     return path.isAbsolute() || base == null ? path : base.resolve(path);
   }
 
@@ -148,7 +148,7 @@ public record BridgeSettings(
   }
 
   /** True when the caller asked for a faster poll than Daikin permits. */
-  public static boolean pollIntervalWasClamped(Integer requestedSeconds) {
+  public static boolean pollIntervalWasClamped(final Integer requestedSeconds) {
     return requestedSeconds != null
         && Duration.ofSeconds(requestedSeconds).compareTo(MIN_POLL_INTERVAL) < 0;
   }
@@ -184,80 +184,80 @@ public record BridgeSettings(
      * Base URL of a Prometheus 3 started with {@code --web.enable-otlp-receiver}, such as
      * {@code http://localhost:9090}. Readings go to its OTLP endpoint.
      */
-    public Builder prometheusUrl(String value) {
+    public Builder prometheusUrl(final String value) {
       this.prometheusUrl = value;
       return this;
     }
 
     /** Full OTLP/HTTP metrics URL, for a collector or anything other than Prometheus. Wins over prometheusUrl. */
-    public Builder otlpEndpoint(String value) {
+    public Builder otlpEndpoint(final String value) {
       this.otlpEndpoint = value;
       return this;
     }
 
     /** Seconds between metric pushes; at least 10, 60 when absent. */
-    public Builder metricsIntervalSeconds(Integer value) {
+    public Builder metricsIntervalSeconds(final Integer value) {
       this.metricsIntervalSeconds = value;
       return this;
     }
 
-    public Builder apiKey(String value) {
+    public Builder apiKey(final String value) {
       this.apiKey = value;
       return this;
     }
 
-    public Builder email(String value) {
+    public Builder email(final String value) {
       this.email = value;
       return this;
     }
 
-    public Builder integratorToken(String value) {
+    public Builder integratorToken(final String value) {
       this.integratorToken = value;
       return this;
     }
 
-    public Builder baseUrl(String value) {
+    public Builder baseUrl(final String value) {
       this.baseUrl = value;
       return this;
     }
 
-    public Builder pollIntervalSeconds(Integer value) {
+    public Builder pollIntervalSeconds(final Integer value) {
       this.pollIntervalSeconds = value;
       return this;
     }
 
-    public Builder requestTimeoutSeconds(Integer value) {
+    public Builder requestTimeoutSeconds(final Integer value) {
       this.requestTimeoutSeconds = value;
       return this;
     }
 
-    public Builder showIndoorHumidity(Boolean value) {
+    public Builder showIndoorHumidity(final Boolean value) {
       this.showIndoorHumidity = value;
       return this;
     }
 
-    public Builder showOutdoorTemperatureSensor(Boolean value) {
+    public Builder showOutdoorTemperatureSensor(final Boolean value) {
       this.showOutdoorTemperatureSensor = value;
       return this;
     }
 
-    public Builder bridgeName(String value) {
+    public Builder bridgeName(final String value) {
       this.bridgeName = value;
       return this;
     }
 
-    public Builder port(Integer value) {
+    public Builder port(final Integer value) {
       this.port = value;
       return this;
     }
 
     /** Where every written file lands; relative to the config file, or absolute. */
-    public Builder dataDirectory(String value) {
+    public Builder dataDirectory(final String value) {
       this.dataDirectory = value;
       return this;
     }
 
-    public Builder storagePath(String value) {
+    public Builder storagePath(final String value) {
       this.storagePath = value;
       return this;
     }
@@ -266,7 +266,7 @@ public record BridgeSettings(
      * {@code skyport} or {@code openapi}. When absent, a password without an API key means
      * {@code skyport}; anything else means {@code openapi}.
      */
-    public Builder backend(String value) {
+    public Builder backend(final String value) {
       this.backend = value;
       return this;
     }
@@ -275,19 +275,19 @@ public record BridgeSettings(
      * LAN address to advertise HomeKit on, e.g. {@code 192.168.1.20}. Null picks one
      * automatically; set it when the Home app cannot find the bridge.
      */
-    public Builder bindAddress(String value) {
+    public Builder bindAddress(final String value) {
       this.bindAddress = value;
       return this;
     }
 
     /** SkyportHome app password. Used by the {@code skyport} backend only. */
-    public Builder password(String value) {
+    public Builder password(final String value) {
       this.password = value;
       return this;
     }
 
     /** Where the state file lands when {@code storagePath} is not given. */
-    public Builder storageDirectory(Path value) {
+    public Builder storageDirectory(final Path value) {
       this.storageDirectory = value;
       return this;
     }
@@ -302,7 +302,7 @@ public record BridgeSettings(
         chosen = Backend.OPEN_API;
       }
 
-      List<String> missing = new ArrayList<>();
+      final var missing = new ArrayList<String>();
       if (chosen == Backend.SKYPORT) {
         if (isBlank(email)) {
           missing.add("email");
@@ -342,9 +342,9 @@ public record BridgeSettings(
         }
       }
 
-      Duration requested =
+      final Duration requested =
           Duration.ofSeconds(pollIntervalSeconds == null ? 180 : pollIntervalSeconds);
-      Duration poll = requested.compareTo(MIN_POLL_INTERVAL) < 0 ? MIN_POLL_INTERVAL : requested;
+      final Duration poll = requested.compareTo(MIN_POLL_INTERVAL) < 0 ? MIN_POLL_INTERVAL : requested;
 
       Duration timeout =
           Duration.ofSeconds(requestTimeoutSeconds == null ? 20 : requestTimeoutSeconds);
@@ -367,14 +367,14 @@ public record BridgeSettings(
       // second written file later needs no new knob. Relative to the configuration file's
       // directory, or absolute; unset it is that directory, so nothing moves for an existing
       // setup.
-      Path data =
+      final Path data =
           isBlank(dataDirectory)
               ? storageDirectory
               : resolveAgainst(storageDirectory, dataDirectory.trim());
 
       Path storage;
       if (!isBlank(storagePath)) {
-        Path configured = Path.of(storagePath.trim());
+        final Path configured = Path.of(storagePath.trim());
         storage = configured.isAbsolute() || data == null ? configured : data.resolve(configured);
       } else if (data != null) {
         storage = data.resolve(DEFAULT_STATE_FILE);
@@ -389,11 +389,11 @@ public record BridgeSettings(
         metricsEndpoint = httpUri("prometheusUrl",
             prometheusUrl.trim().replaceAll("/+$", "") + PROMETHEUS_OTLP_PATH);
       }
-      Duration metrics = metricsIntervalSeconds == null
+      final Duration metrics = metricsIntervalSeconds == null
           ? DEFAULT_METRICS_INTERVAL
           : Duration.ofSeconds(Math.max(MIN_METRICS_INTERVAL.toSeconds(), metricsIntervalSeconds));
 
-      boolean openApi = chosen == Backend.OPEN_API;
+      final var openApi = chosen == Backend.OPEN_API;
       return new BridgeSettings(
           openApi ? apiKey.trim() : null,
           email.trim(),
@@ -413,9 +413,9 @@ public record BridgeSettings(
           metrics);
     }
 
-    private static URI httpUri(String setting, String value) {
+    private static URI httpUri(final String setting, final String value) {
       try {
-        URI uri = URI.create(value);
+        final URI uri = URI.create(value);
         if (("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) && uri.getHost() != null) {
           return uri;
         }
@@ -426,7 +426,7 @@ public record BridgeSettings(
           setting + " \"" + value + "\" is not an http(s) URL, such as http://localhost:9090.");
     }
 
-    private static boolean isBlank(String value) {
+    private static boolean isBlank(final String value) {
       return value == null || value.isBlank();
     }
   }

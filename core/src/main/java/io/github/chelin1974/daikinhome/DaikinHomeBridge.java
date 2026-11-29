@@ -49,7 +49,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
       Executors.newScheduledThreadPool(
           2,
           runnable -> {
-            Thread thread = new Thread(runnable, "daikin-home");
+            final Thread thread = new Thread(runnable, "daikin-home");
             thread.setDaemon(true);
             return thread;
           });
@@ -69,12 +69,12 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
   private volatile boolean running;
   private volatile boolean shuttingDown;
 
-  public DaikinHomeBridge(BridgeSettings settings) {
+  public DaikinHomeBridge(final BridgeSettings settings) {
     this(settings, DaikinClients.create(settings));
   }
 
   /** Injects a client, so tests can point the bridge at a local server. */
-  public DaikinHomeBridge(BridgeSettings settings, DaikinCloud client) {
+  public DaikinHomeBridge(final BridgeSettings settings, final DaikinCloud client) {
     this.settings = settings;
     this.client = client;
   }
@@ -91,7 +91,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
     }
 
     log.info("connecting to {} ({} backend)", client.baseUrl(), settings.backend());
-    List<DaikinDeviceSummary> devices = client.getDevices();
+    final List<DaikinDeviceSummary> devices = client.getDevices();
 
     if (devices.isEmpty()) {
       log.warn(
@@ -101,7 +101,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
     }
 
     authInfo = FileAuthInfo.loadOrCreate(settings.storagePath());
-    InetAddress address = NetworkAddresses.resolve(settings.bindAddress());
+    final InetAddress address = NetworkAddresses.resolve(settings.bindAddress());
     if (address.isLoopbackAddress()) {
       log.warn(
           "advertising HomeKit on {}, a loopback address your iPhone cannot reach. Set"
@@ -126,15 +126,15 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
             "1.0.0",
             "1.0.0");
 
-    int nextId = FIRST_ACCESSORY_ID;
+    var nextId = FIRST_ACCESSORY_ID;
 
-    for (DaikinDeviceSummary summary : devices) {
+    for (final var summary : devices) {
       // Read the thermostat before publishing it. HomeKit fixes a characteristic's
       // permitted range when the service is built, so the setpoint limits have to be known
       // first, or the sliders are stuck on HAP's generic defaults.
-      DaikinDevice initial = readInitialState(summary);
+      final var initial = readInitialState(summary);
 
-      DaikinThermostat thermostat =
+      final var thermostat =
           new DaikinThermostat(
               nextId++,
               summary,
@@ -149,7 +149,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
       bridge.addAccessory(thermostat);
 
       if (settings.showOutdoorTemperatureSensor() && hasOutdoorReading(initial)) {
-        OutdoorTemperatureSensor sensor =
+        final var sensor =
             new OutdoorTemperatureSensor(
                 nextId++, summary.name() + " Outdoor", summary.id() + "-outdoor", initial);
         outdoorSensors.put(summary.id(), sensor);
@@ -269,11 +269,11 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
    * liveness BROKEN so a Kubernetes probe restarts the pod; the CLI exits non-zero so
    * systemd does.
    */
-  public void onAdvertisementFailure(Consumer<String> listener) {
+  public void onAdvertisementFailure(final Consumer<String> listener) {
     this.advertisementFailureListener = listener == null ? reason -> {} : listener;
   }
 
-  private void onAdvertisementDead(String reason) {
+  private void onAdvertisementDead(final String reason) {
     try {
       advertisementFailureListener.accept(reason);
     } catch (RuntimeException e) {
@@ -316,13 +316,13 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
   }
 
   @Override
-  public Optional<DaikinDeviceSummary> device(String deviceId) {
+  public Optional<DaikinDeviceSummary> device(final String deviceId) {
     return Optional.ofNullable(summaries.get(deviceId));
   }
 
   /** Last known state of one thermostat. Served from cache; never hits the network. */
   @Override
-  public DaikinDevice state(String deviceId) {
+  public DaikinDevice state(final String deviceId) {
     return thermostat(deviceId).state();
   }
 
@@ -333,26 +333,26 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
    * at once and the follow-up refresh is scheduled as usual.
    */
   @Override
-  public Mapping.MspUpdate apply(String deviceId, Mapping.Desired desired, Mapping.Anchor anchor) {
+  public Mapping.MspUpdate apply(final String deviceId, final Mapping.Desired desired, final Mapping.Anchor anchor) {
     return thermostat(deviceId).applyNow(desired, anchor);
   }
 
   /** Re-reads one thermostat from the Daikin cloud and republishes it to HomeKit. */
   @Override
-  public void refresh(String deviceId) {
+  public void refresh(final String deviceId) {
     if (shuttingDown) {
       return;
     }
 
-    DaikinThermostat thermostat = thermostats.get(deviceId);
+    final var thermostat = thermostats.get(deviceId);
     if (thermostat == null) {
       return;
     }
 
     try {
-      DaikinDevice device = client.getDevice(deviceId);
+      final var device = client.getDevice(deviceId);
       thermostat.applyState(device);
-      OutdoorTemperatureSensor sensor = outdoorSensors.get(deviceId);
+      final var sensor = outdoorSensors.get(deviceId);
       if (sensor != null) {
         sensor.applyState(device);
       }
@@ -366,7 +366,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
   public void refreshAll() {
     // Sequential on purpose: the client paces requests anyway, and a burst of parallel
     // reads is exactly what Daikin rate limits.
-    for (String deviceId : new ArrayList<>(thermostats.keySet())) {
+    for (final var deviceId : new ArrayList<>(thermostats.keySet())) {
       if (shuttingDown) {
         return;
       }
@@ -382,7 +382,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
    * yet confirmed, and a sensor stuck at 0° is worse than none, so there it is published only
    * when the first read found one.
    */
-  private boolean hasOutdoorReading(DaikinDevice initial) {
+  private boolean hasOutdoorReading(final DaikinDevice initial) {
     if (settings.backend() != BridgeSettings.Backend.SKYPORT) {
       return true;
     }
@@ -396,8 +396,8 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
     return true;
   }
 
-  private DaikinThermostat thermostat(String deviceId) {
-    DaikinThermostat thermostat = thermostats.get(deviceId);
+  private DaikinThermostat thermostat(final String deviceId) {
+    final var thermostat = thermostats.get(deviceId);
     if (thermostat == null) {
       throw new NoSuchElementException("no thermostat with id " + deviceId);
     }
@@ -410,7 +410,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
    * <p>A thermostat that cannot be read right now is still published, using defaults, so a
    * cloud hiccup at boot does not leave the accessory missing from Home entirely.
    */
-  private DaikinDevice readInitialState(DaikinDeviceSummary summary) {
+  private DaikinDevice readInitialState(final DaikinDeviceSummary summary) {
     try {
       return client.getDevice(summary.id());
     } catch (DaikinAuthException e) {
@@ -420,7 +420,7 @@ public final class DaikinHomeBridge implements ThermostatGateway, AutoCloseable 
           "could not read \"{}\" at startup, publishing it with default ranges: {}",
           summary.name(),
           e.getMessage());
-      DaikinDevice placeholder = new DaikinDevice();
+      final var placeholder = new DaikinDevice();
       placeholder.id = summary.id();
       placeholder.name = summary.name();
       return placeholder;

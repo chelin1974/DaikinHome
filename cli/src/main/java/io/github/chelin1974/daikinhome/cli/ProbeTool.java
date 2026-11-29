@@ -31,8 +31,8 @@ public final class ProbeTool {
   private ProbeTool() {}
 
   /** Returns a process exit code. */
-  public static int run(BridgeSettings settings) {
-    DaikinCloud client = DaikinClients.create(settings);
+  public static int run(final BridgeSettings settings) {
+    final var client = DaikinClients.create(settings);
 
     System.err.println(
         "Authenticating as "
@@ -64,7 +64,7 @@ public final class ProbeTool {
 
     System.err.println();
     System.err.println("Found " + devices.size() + " thermostat(s):");
-    for (DaikinDeviceSummary device : devices) {
+    for (final var device : devices) {
       System.err.println(
           "  - "
               + device.name()
@@ -75,8 +75,8 @@ public final class ProbeTool {
               + (device.locationName() == null ? "" : " @ " + device.locationName()));
     }
 
-    Map<String, Object> dump = new LinkedHashMap<>();
-    for (DaikinDeviceSummary device : devices) {
+    final var dump = new LinkedHashMap<String, Object>();
+    for (final var device : devices) {
       System.err.println();
       System.err.println("Reading " + device.name() + "...");
       try {

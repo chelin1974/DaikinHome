@@ -7,11 +7,11 @@ public final class DaikinExceptions {
 
   /** Base class for every Daikin API failure. */
   public static class DaikinException extends RuntimeException {
-    public DaikinException(String message) {
+    public DaikinException(final String message) {
       super(message);
     }
 
-    public DaikinException(String message, Throwable cause) {
+    public DaikinException(final String message, final Throwable cause) {
       super(message, cause);
     }
   }
@@ -21,7 +21,7 @@ public final class DaikinExceptions {
     private final int status;
     private final String body;
 
-    public DaikinApiException(String message, int status, String body) {
+    public DaikinApiException(final String message, final int status, final String body) {
       super(message);
       this.status = status;
       this.body = body;
@@ -48,25 +48,25 @@ public final class DaikinExceptions {
    * retrying only burns quota and risks getting the key throttled.
    */
   public static class DaikinAuthException extends DaikinException {
-    public DaikinAuthException(String message) {
+    public DaikinAuthException(final String message) {
       super(message);
     }
   }
 
   /** The request never completed (network failure, DNS, timeout). */
   public static class DaikinNetworkException extends DaikinException {
-    public DaikinNetworkException(String message, Throwable cause) {
+    public DaikinNetworkException(final String message, final Throwable cause) {
       super(message, cause);
     }
   }
 
   /** The response was not the shape we expected. */
   public static class DaikinResponseException extends DaikinException {
-    public DaikinResponseException(String message) {
+    public DaikinResponseException(final String message) {
       super(message);
     }
 
-    public DaikinResponseException(String message, Throwable cause) {
+    public DaikinResponseException(final String message, final Throwable cause) {
       super(message, cause);
     }
   }

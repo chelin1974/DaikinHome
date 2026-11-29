@@ -58,13 +58,13 @@ public class LocalNetworkFilter extends OncePerRequestFilter {
   private static final Logger log = LoggerFactory.getLogger(LocalNetworkFilter.class);
 
   @Override
-  protected boolean shouldNotFilter(HttpServletRequest request) {
+  protected boolean shouldNotFilter(final HttpServletRequest request) {
     return request.getRequestURI().startsWith("/actuator");
   }
 
   @Override
   protected void doFilterInternal(
-      HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+      final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain)
       throws ServletException, IOException {
 
     if (isLocal(request.getRemoteAddr())) {
@@ -86,7 +86,7 @@ public class LocalNetworkFilter extends OncePerRequestFilter {
   }
 
   /** Package-private so the predicate can be tested without a request. */
-  static boolean isLocal(String remoteAddress) {
+  static boolean isLocal(final String remoteAddress) {
     if (remoteAddress == null || remoteAddress.isBlank()) {
       return false;
     }
@@ -99,7 +99,7 @@ public class LocalNetworkFilter extends OncePerRequestFilter {
   }
 
   /** Named apart from {@link #isLocal(String)} so {@code isLocal(null)} is not ambiguous. */
-  private static boolean isPrivate(InetAddress address) {
+  private static boolean isPrivate(final InetAddress address) {
     if (address == null) {
       return false;
     }
@@ -109,7 +109,7 @@ public class LocalNetworkFilter extends OncePerRequestFilter {
       return true;
     }
     if (address instanceof Inet6Address) {
-      byte first = address.getAddress()[0];
+      final byte first = address.getAddress()[0];
       return (first & 0xfe) == 0xfc; // fc00::/7, IPv6's private range
     }
     return false;

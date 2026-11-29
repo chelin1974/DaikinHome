@@ -52,7 +52,7 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("logs in with email and password, then lists thermostats by _id")
   void listsDevices() {
-    List<DaikinDeviceSummary> devices = client().getDevices();
+    final List<DaikinDeviceSummary> devices = client().getDevices();
 
     assertEquals(1, cloud.logins.get());
     assertEquals(1, devices.size());
@@ -70,9 +70,9 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("decodes the published DW6.93 sample into Celsius and Open API codes")
   void decodesLiveData() {
-    SkyportCloudClient client = client();
+    final var client = client();
     client.getDevices();
-    DaikinDevice device = client.getDevice(FakeSkyportCloud.DEVICE_ID);
+    final var device = client.getDevice(FakeSkyportCloud.DEVICE_ID);
 
     assertEquals("Home", device.name);
     assertEquals(23.5, device.tempIndoor, 1e-9); // 127 VUT, ~74 °F
@@ -90,7 +90,7 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("reads a thermostat it has not listed yet, labelled by its id")
   void readsUnlistedDevice() {
-    DaikinDevice device = client().getDevice(FakeSkyportCloud.DEVICE_ID);
+    final var device = client().getDevice(FakeSkyportCloud.DEVICE_ID);
     assertEquals(FakeSkyportCloud.DEVICE_ID, device.name);
   }
 
@@ -103,7 +103,7 @@ class SkyportCloudClientTest {
             new Mapping.MspUpdate(DaikinMode.HEAT, 20.0, 24.0).toMap());
 
     assertEquals(1, cloud.commands.size());
-    Map<String, Object> command = cloud.commands.get(0);
+    final var command = cloud.commands.get(0);
     assertEquals(DaikinMode.HEAT, ((Number) command.get("mode")).intValue());
     assertEquals(120, ((Number) command.get("heatSP")).intValue());
     assertEquals(128, ((Number) command.get("coolSP")).intValue());
@@ -112,7 +112,7 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("reuses the session across calls")
   void reusesSession() {
-    SkyportCloudClient client = client();
+    final var client = client();
     client.getDevices();
     client.getDevice(FakeSkyportCloud.DEVICE_ID);
     client.getDevice(FakeSkyportCloud.DEVICE_ID);
@@ -123,8 +123,8 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("logs in again once the session expires")
   void logsInAgainOnExpiry() {
-    AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-10-19T12:00:00Z"));
-    SkyportCloudClient client = clientBuilder().clock(now::get).build();
+    final var now = new AtomicReference<Instant>(Instant.parse("2026-10-19T12:00:00Z"));
+    final var client = clientBuilder().clock(now::get).build();
 
     client.getDevices();
     now.set(now.get().plus(Duration.ofMinutes(59)));
@@ -136,7 +136,7 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("logs in again when the cloud ends the session early")
   void logsInAgainOn401() {
-    SkyportCloudClient client = client();
+    final var client = client();
     client.getDevices();
 
     cloud.validToken = "revoked";
@@ -149,9 +149,9 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("a wrong password fails fast, once, without echoing the password")
   void wrongPassword() {
-    SkyportCloudClient client = clientBuilder().password("wrong").build();
+    final var client = clientBuilder().password("wrong").build();
 
-    DaikinAuthException error = assertThrows(DaikinAuthException.class, client::getDevices);
+    final var error = assertThrows(DaikinAuthException.class, client::getDevices);
 
     assertEquals(1, cloud.logins.get(), "credentials are never retried");
     assertTrue(error.getMessage().contains("Incorrect e-mail or password."), error.getMessage());
@@ -163,7 +163,7 @@ class SkyportCloudClientTest {
   void loginChallenge() {
     cloud.loginChallenges = true;
 
-    DaikinAuthException error = assertThrows(DaikinAuthException.class, () -> client().getDevices());
+    final DaikinAuthException error = assertThrows(DaikinAuthException.class, () -> client().getDevices());
 
     assertTrue(error.getMessage().contains("two-factor"), error.getMessage());
   }
@@ -172,9 +172,9 @@ class SkyportCloudClientTest {
   @DisplayName("retries a server error on a live read")
   void retriesServerError() {
     cloud.failNextLiveReads.set(1);
-    SkyportCloudClient client = clientBuilder().maxAttempts(2).build();
+    final var client = clientBuilder().maxAttempts(2).build();
 
-    DaikinDevice device = client.getDevice(FakeSkyportCloud.DEVICE_ID);
+    final var device = client.getDevice(FakeSkyportCloud.DEVICE_ID);
 
     assertEquals(23.5, device.tempIndoor, 1e-9);
     assertEquals(1, cloud.liveReads.get());
@@ -194,7 +194,7 @@ class SkyportCloudClientTest {
   @Test
   @DisplayName("sends the password exactly as given, untrimmed")
   void passwordNotTrimmed() {
-    SkyportCloudClient client = clientBuilder().password(" " + FakeSkyportCloud.PASSWORD).build();
+    final var client = clientBuilder().password(" " + FakeSkyportCloud.PASSWORD).build();
 
     assertThrows(DaikinAuthException.class, client::getDevices);
     assertTrue(cloud.loginBodies.get(0).contains("\" correct horse\""), cloud.loginBodies.get(0));

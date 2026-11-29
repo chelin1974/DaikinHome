@@ -84,7 +84,7 @@ public class DaikinDevice {
   private final Map<String, Object> additional = new LinkedHashMap<>();
 
   @JsonAnySetter
-  public void setAdditional(String key, Object value) {
+  public void setAdditional(final String key, final Object value) {
     additional.put(key, value);
   }
 
@@ -95,7 +95,7 @@ public class DaikinDevice {
 
   /** Shallow copy, used to layer a pending write over the last polled state. */
   public DaikinDevice copy() {
-    DaikinDevice copy = new DaikinDevice();
+    final var copy = new DaikinDevice();
     copy.id = id;
     copy.name = name;
     copy.model = model;

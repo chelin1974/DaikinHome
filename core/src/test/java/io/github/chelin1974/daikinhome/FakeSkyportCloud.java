@@ -79,16 +79,16 @@ final class FakeSkyportCloud implements AutoCloseable {
     return baseUrl;
   }
 
-  private void handle(HttpExchange exchange) throws IOException {
-    String path = exchange.getRequestURI().getPath();
-    String method = exchange.getRequestMethod();
-    String body = new String(readAll(exchange.getRequestBody()), StandardCharsets.UTF_8);
+  private void handle(final HttpExchange exchange) throws IOException {
+    final var path = exchange.getRequestURI().getPath();
+    final var method = exchange.getRequestMethod();
+    final var body = new String(readAll(exchange.getRequestBody()), StandardCharsets.UTF_8);
 
     if (method.equals("POST") && path.equals("/users/auth/login")) {
       logins.incrementAndGet();
       loginBodies.add(body);
       @SuppressWarnings("unchecked")
-      Map<String, Object> credentials = MAPPER.readValue(body, Map.class);
+      final var credentials = MAPPER.readValue(body, Map.class);
       if (!EMAIL.equals(credentials.get("email")) || !PASSWORD.equals(credentials.get("password"))) {
         respond(exchange, 401, Map.of("message", "Incorrect e-mail or password."));
         return;
@@ -143,7 +143,7 @@ final class FakeSkyportCloud implements AutoCloseable {
 
     if (method.equals("POST") && path.equals("/cmd/" + DEVICE_ID + "/msp")) {
       @SuppressWarnings("unchecked")
-      Map<String, Object> parsed = MAPPER.readValue(body, Map.class);
+      final var parsed = MAPPER.readValue(body, Map.class);
       commands.add(parsed);
       live.putAll(parsed);
       respond(exchange, 200, Map.of("message", "ok"));
@@ -153,17 +153,17 @@ final class FakeSkyportCloud implements AutoCloseable {
     respond(exchange, 404, Map.of("message", "no route for " + method + " " + path));
   }
 
-  private void respond(HttpExchange exchange, int status, Object payload) throws IOException {
-    byte[] bytes = MAPPER.writeValueAsBytes(payload);
+  private void respond(final HttpExchange exchange, final int status, final Object payload) throws IOException {
+    final var bytes = MAPPER.writeValueAsBytes(payload);
     // The real cloud serves JSON as text/plain; strict clients choke on it.
     exchange.getResponseHeaders().add("Content-Type", "text/plain");
     exchange.sendResponseHeaders(status, bytes.length);
-    try (OutputStream out = exchange.getResponseBody()) {
+    try (var out = exchange.getResponseBody()) {
       out.write(bytes);
     }
   }
 
-  private static byte[] readAll(InputStream in) throws IOException {
+  private static byte[] readAll(final InputStream in) throws IOException {
     try (in) {
       return in.readAllBytes();
     }

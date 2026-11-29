@@ -30,8 +30,8 @@ class JsonConfigEnvironmentPostProcessorTest {
       new JsonConfigEnvironmentPostProcessor();
 
   /** A stand-in for application.yml: the lowest-precedence source, as Spring places it. */
-  private StandardEnvironment environmentWithDefaults(Map<String, Object> systemEnvironment) {
-    StandardEnvironment environment = new StandardEnvironment();
+  private StandardEnvironment environmentWithDefaults(final Map<String, Object> systemEnvironment) {
+    final var environment = new StandardEnvironment();
     environment.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
     environment
         .getPropertySources()
@@ -47,16 +47,16 @@ class JsonConfigEnvironmentPostProcessorTest {
     return environment;
   }
 
-  private Path write(String json) throws IOException {
-    Path file = directory.resolve("daikin.config.json");
+  private Path write(final String json) throws IOException {
+    final var file = directory.resolve("daikin.config.json");
     Files.writeString(file, json);
     return file;
   }
 
   @Test
   void readsTheFileNamedByDaikinConfigFile() throws IOException {
-    Path file = write("{\"email\": \"you@example.com\", \"apiKey\": \"key-1\"}");
-    StandardEnvironment environment =
+    final var file = write("{\"email\": \"you@example.com\", \"apiKey\": \"key-1\"}");
+    final var environment =
         environmentWithDefaults(Map.of("DAIKIN_CONFIG_FILE", file.toString()));
 
     processor.postProcessEnvironment(environment, null);
@@ -68,8 +68,8 @@ class JsonConfigEnvironmentPostProcessorTest {
   /** Without this, nothing in the file would have any effect. */
   @Test
   void theFileBeatsTheDefaultsInApplicationYml() throws IOException {
-    Path file = write("{\"email\": \"you@example.com\", \"bridgeName\": \"Upstairs\"}");
-    StandardEnvironment environment =
+    final var file = write("{\"email\": \"you@example.com\", \"bridgeName\": \"Upstairs\"}");
+    final var environment =
         environmentWithDefaults(Map.of("DAIKIN_CONFIG_FILE", file.toString()));
 
     processor.postProcessEnvironment(environment, null);
@@ -81,15 +81,15 @@ class JsonConfigEnvironmentPostProcessorTest {
   /** The container sets DAIKIN_STORAGE_PATH to the mounted volume; it has to win. */
   @Test
   void environmentVariablesBeatTheFile() throws IOException {
-    Path file =
+    final var file =
         write(
             """
-            {
-              "email": "file@example.com",
-              "storagePath": "/home/you/daikin-home.state.json"
-            }
-            """);
-    StandardEnvironment environment =
+                {
+                  "email": "file@example.com",
+                  "storagePath": "/home/you/daikin-home.state.json"
+                }
+                """);
+    final var environment =
         environmentWithDefaults(
             Map.of(
                 "DAIKIN_CONFIG_FILE", file.toString(),
@@ -109,7 +109,7 @@ class JsonConfigEnvironmentPostProcessorTest {
    */
   @Test
   void doesNothingWhenThereIsNoFileAndNoneWasAskedFor() {
-    StandardEnvironment environment = environmentWithDefaults(Map.of());
+    final var environment = environmentWithDefaults(Map.of());
 
     processor.postProcessEnvironment(environment, null);
 
@@ -119,7 +119,7 @@ class JsonConfigEnvironmentPostProcessorTest {
   /** A file named explicitly and then not found can only be a mistake. */
   @Test
   void failsWhenAnExplicitlyNamedFileIsMissing() {
-    StandardEnvironment environment =
+    final var environment =
         environmentWithDefaults(
             Map.of("DAIKIN_CONFIG_FILE", directory.resolve("absent.json").toString()));
 
@@ -130,8 +130,8 @@ class JsonConfigEnvironmentPostProcessorTest {
 
   @Test
   void failsOnMalformedJson() throws IOException {
-    Path file = write("{\"email\": ");
-    StandardEnvironment environment =
+    final var file = write("{\"email\": ");
+    final var environment =
         environmentWithDefaults(Map.of("DAIKIN_CONFIG_FILE", file.toString()));
 
     assertThatThrownBy(() -> processor.postProcessEnvironment(environment, null))
@@ -142,8 +142,8 @@ class JsonConfigEnvironmentPostProcessorTest {
   /** Spring may post-process the same environment more than once. */
   @Test
   void isSafeToRunTwice() throws IOException {
-    Path file = write("{\"email\": \"you@example.com\"}");
-    StandardEnvironment environment =
+    final var file = write("{\"email\": \"you@example.com\"}");
+    final var environment =
         environmentWithDefaults(Map.of("DAIKIN_CONFIG_FILE", file.toString()));
 
     processor.postProcessEnvironment(environment, null);

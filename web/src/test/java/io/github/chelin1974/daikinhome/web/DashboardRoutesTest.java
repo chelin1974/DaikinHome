@@ -52,7 +52,7 @@ class DashboardRoutesTest {
 
     @Bean
     PasscodeGuard passcodeGuard() {
-      DaikinProperties properties = new DaikinProperties();
+      final var properties = new DaikinProperties();
       properties.setDashboardPasscode("letmein");
       return new PasscodeGuard(properties);
     }
@@ -189,7 +189,7 @@ class DashboardRoutesTest {
   @Test
   @DisplayName("five wrong passcodes lock the address out, beating even a correct one")
   void locksOut() throws Exception {
-    for (int attempt = 0; attempt < PasscodeGuard.MAX_FAILURES; attempt++) {
+    for (var attempt = 0; attempt < PasscodeGuard.MAX_FAILURES; attempt++) {
       mvc.perform(
               from(put("/api/thermostats/thermostat-1"), "192.168.7.26")
                   .header("X-Passcode", "guess")
@@ -212,7 +212,7 @@ class DashboardRoutesTest {
   @Test
   @DisplayName("a lockout does not spill onto another address")
   void lockoutIsPerAddress() throws Exception {
-    for (int attempt = 0; attempt < PasscodeGuard.MAX_FAILURES; attempt++) {
+    for (var attempt = 0; attempt < PasscodeGuard.MAX_FAILURES; attempt++) {
       mvc.perform(
               from(put("/api/thermostats/thermostat-1"), "192.168.7.27")
                   .header("X-Passcode", "guess")
@@ -230,7 +230,7 @@ class DashboardRoutesTest {
   }
 
   /** Every request needs an address the local-network filter accepts. */
-  private static <T extends MockHttpServletRequestBuilder> T from(T builder, String address) {
+  private static <T extends MockHttpServletRequestBuilder> T from(final T builder, final String address) {
     builder.with(
         request -> {
           request.setRemoteAddr(address);

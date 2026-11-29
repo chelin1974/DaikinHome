@@ -25,16 +25,16 @@ public final class OutdoorTemperatureSensor implements TemperatureSensorAccessor
       new AtomicReference<>();
 
   public OutdoorTemperatureSensor(
-      int id, String name, String serialNumber, DaikinDevice initialState) {
+      final int id, final String name, final String serialNumber, final DaikinDevice initialState) {
     this.id = id;
     this.name = name;
     this.serialNumber = serialNumber;
     this.state = initialState;
   }
 
-  public void applyState(DaikinDevice device) {
+  public void applyState(final DaikinDevice device) {
     this.state = device;
-    HomekitCharacteristicChangeCallback callback = onCurrentTemperature.get();
+    final var callback = onCurrentTemperature.get();
     if (callback != null) {
       callback.changed();
     }
@@ -77,7 +77,7 @@ public final class OutdoorTemperatureSensor implements TemperatureSensorAccessor
 
   @Override
   public CompletableFuture<Double> getCurrentTemperature() {
-    Double outdoor = state.tempOutdoor;
+    final var outdoor = state.tempOutdoor;
     return CompletableFuture.completedFuture(
         Mapping.clamp(outdoor == null ? 0.0 : outdoor, getMinCurrentTemperature(), getMaxCurrentTemperature()));
   }
@@ -98,7 +98,7 @@ public final class OutdoorTemperatureSensor implements TemperatureSensorAccessor
   }
 
   @Override
-  public void subscribeCurrentTemperature(HomekitCharacteristicChangeCallback callback) {
+  public void subscribeCurrentTemperature(final HomekitCharacteristicChangeCallback callback) {
     onCurrentTemperature.set(callback);
   }
 
