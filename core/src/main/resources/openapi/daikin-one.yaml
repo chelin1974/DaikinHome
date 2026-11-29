@@ -211,6 +211,12 @@ components:
       description: >
         A thermostat's full state. Every reading is nullable: a model that does not report
         one omits it, and the bridge distinguishes "not reported" from zero.
+
+        The four identity fields below are declared because the shape allows them and other
+        callers of this schema send them, but a probe of a live account returned none of
+        them: this endpoint answers with readings only, and identity comes from the listing.
+        They stay declared rather than being deleted - an account or firmware that does send
+        `id` should have it typed, not quietly swept into additionalProperties.
       # Daikin adds fields with firmware, and `--probe` exists to show them. Without this the
       # generated model would drop anything not named below and the probe tool would print a
       # subset of the reply while looking complete.
@@ -272,6 +278,18 @@ components:
           type: boolean
         geofencingEnabled:
           type: boolean
+        fanCirculateActive:
+          type: boolean
+          description: >
+            Whether circulation is running right now, as against `fanCirculate`, which is
+            what it was set to. Seen on a live ONEPLUS; named here so it is typed rather
+            than arriving loose through additionalProperties.
+        equipmentCommunication:
+          type: integer
+          description: >
+            Seen on a live ONEPLUS, reading 0 on two healthy thermostats. Reads like a
+            link-health code between thermostat and equipment, but one value on two working
+            units says nothing about which way the scale runs, so nothing interprets it.
 
     DeviceUpdate:
       type: object

@@ -63,6 +63,19 @@ public class DaikinDevice {
   public Boolean geofencingEnabled;
 
   /**
+   * Whether circulation is running now, as against {@link #fanCirculate}, which is what it
+   * was set to. Observed on a live ONEPLUS.
+   */
+  public Boolean fanCirculateActive;
+
+  /**
+   * Observed on a live ONEPLUS, reading 0 on two healthy thermostats. Looks like a
+   * link-health code between thermostat and equipment; nothing interprets it, because one
+   * value on two working units does not say which way the scale runs.
+   */
+  public Integer equipmentCommunication;
+
+  /**
    * Anything Daikin returns that this class does not name.
    *
    * <p>Kept so the probe tool can show fields a newer firmware has added without this
@@ -105,6 +118,8 @@ public class DaikinDevice {
     copy.humOutdoor = humOutdoor;
     copy.scheduleEnabled = scheduleEnabled;
     copy.geofencingEnabled = geofencingEnabled;
+    copy.fanCirculateActive = fanCirculateActive;
+    copy.equipmentCommunication = equipmentCommunication;
     copy.additional.putAll(additional);
     return copy;
   }
