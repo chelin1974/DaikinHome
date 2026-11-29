@@ -463,6 +463,8 @@ public final class DaikinOneClient implements DaikinCloud {
     device.humOutdoor = source.getHumOutdoor();
     device.scheduleEnabled = source.getScheduleEnabled();
     device.geofencingEnabled = source.getGeofencingEnabled();
+    device.fanCirculateActive = source.getFanCirculateActive();
+    device.equipmentCommunication = source.getEquipmentCommunication();
 
     final var extra = source.getAdditionalProperties();
     if (extra != null) {

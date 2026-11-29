@@ -1,6 +1,7 @@
 package io.github.chelin1974.daikinhome;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -190,6 +191,30 @@ class DaikinOneClientTest {
     DaikinDevice device = client().getDevice(cloud.deviceId());
 
     assertEquals(3, device.getAdditional().get("fanCirculateSpeedHigh"));
+  }
+
+  /**
+   * Both were found by probing a live thermostat, after the spec already existed. Naming them
+   * in the spec takes them out of additionalProperties, so without the mapping that carries
+   * them they would quietly vanish from {@code --probe} - the same silent loss the any-setter
+   * exists to prevent. Hence the assertions on both halves.
+   */
+  @Test
+  @DisplayName("carries the observed fields as typed values rather than unknown extras")
+  void carriesObservedFields() {
+    cloud.device.put("fanCirculateActive", true);
+    cloud.device.put("equipmentCommunication", 0);
+
+    DaikinDevice device = client().getDevice(cloud.deviceId());
+
+    assertEquals(Boolean.TRUE, device.fanCirculateActive);
+    assertEquals(0, device.equipmentCommunication);
+    assertFalse(
+        device.getAdditional().containsKey("fanCirculateActive"),
+        "the spec names it, so it must not arrive as an unknown extra");
+    assertFalse(
+        device.getAdditional().containsKey("equipmentCommunication"),
+        "the spec names it, so it must not arrive as an unknown extra");
   }
 
   @Test
