@@ -12,9 +12,17 @@ resources:
   # hostNetwork the API is already on the node's address.
   - ingress.yaml
 
-commonLabels:
-  app.kubernetes.io/name: daikin-home
-  app.kubernetes.io/part-of: home-bridges
+# `commonLabels` is deprecated. Its replacement is this list form, and the two are not quite
+# the same thing: commonLabels also copied the labels into selectors, while `labels` leaves
+# selectors alone unless asked. includeSelectors keeps the rendered output byte-identical to
+# what commonLabels produced - without it the Service and Deployment selectors lose
+# `part-of`, and a Deployment's selector is immutable once applied, so that would break an
+# upgrade in place rather than just relabelling.
+labels:
+  - pairs:
+      app.kubernetes.io/name: daikin-home
+      app.kubernetes.io/part-of: home-bridges
+    includeSelectors: true
 
 images:
   - name: ghcr.io/chelin1974/daikin-home
