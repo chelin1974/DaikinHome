@@ -35,8 +35,8 @@ public record ThermostatDto(
     Double setpointDelta,
     Boolean scheduleEnabled) {
 
-  public static ThermostatDto of(DaikinDeviceSummary summary, DaikinDevice device) {
-    SetpointLimits limits = Mapping.getSetpointLimits(device);
+  public static ThermostatDto of(final DaikinDeviceSummary summary, final DaikinDevice device) {
+    final var limits = Mapping.getSetpointLimits(device);
 
     return new ThermostatDto(
         summary.id(),

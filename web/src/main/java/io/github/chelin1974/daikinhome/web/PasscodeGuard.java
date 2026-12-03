@@ -48,8 +48,8 @@ public class PasscodeGuard {
     Instant lockedUntil = Instant.EPOCH;
   }
 
-  public PasscodeGuard(DaikinProperties properties) {
-    String configured = properties.getDashboardPasscode();
+  public PasscodeGuard(final DaikinProperties properties) {
+    final var configured = properties.getDashboardPasscode();
     this.passcode =
         configured == null || configured.isBlank()
             ? null
@@ -68,12 +68,12 @@ public class PasscodeGuard {
    * @param who the caller's address, which the lockout is counted against
    * @return empty to let the request through, or the response to send instead
    */
-  public Optional<ResponseEntity<Object>> check(String given, String who) {
+  public Optional<ResponseEntity<Object>> check(final String given, final String who) {
     if (passcode == null) {
       return Optional.empty(); // opt-in; see the class javadoc
     }
 
-    Failures record = failures.computeIfAbsent(who == null ? "" : who, key -> new Failures());
+    final var record = failures.computeIfAbsent(who == null ? "" : who, key -> new Failures());
     synchronized (record) {
       if (Instant.now().isBefore(record.lockedUntil)) {
         return Optional.of(

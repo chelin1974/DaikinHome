@@ -82,7 +82,7 @@ public final class SkyportCloudClient implements DaikinCloud {
   private Instant lastRequestStartedAt = Instant.EPOCH;
   private Instant pausedUntil = Instant.EPOCH;
 
-  private SkyportCloudClient(Builder builder) {
+  private SkyportCloudClient(final Builder builder) {
     if (isBlank(builder.email) || isBlank(builder.password)) {
       throw new DaikinAuthException("email and password are both required for the SkyportHome cloud");
     }
@@ -103,22 +103,22 @@ public final class SkyportCloudClient implements DaikinCloud {
 
   @Override
   public List<DaikinDeviceSummary> getDevices() {
-    List<DaikinDeviceSummary> devices = SkyportPayload.toSummaries(request("GET", "/devices", null));
+    final var devices = SkyportPayload.toSummaries(request("GET", "/devices", null));
     devices.forEach(device -> summaries.put(device.id(), device));
     return devices;
   }
 
   @Override
-  public DaikinDevice getDevice(String deviceId) {
-    DaikinDeviceSummary summary =
+  public DaikinDevice getDevice(final String deviceId) {
+    final var summary =
         summaries.getOrDefault(deviceId, new DaikinDeviceSummary(deviceId, deviceId, null, null, null));
-    JsonNode live = request("GET", "/devices/" + encode(deviceId) + "/live", null);
+    final var live = request("GET", "/devices/" + encode(deviceId) + "/live", null);
     return SkyportPayload.toDevice(summary, live);
   }
 
   @Override
-  public void updateDevice(String deviceId, Map<String, Object> update) {
-    Map<String, Object> command = SkyportPayload.toMspCommand(update);
+  public void updateDevice(final String deviceId, final Map<String, Object> update) {
+    final var command = SkyportPayload.toMspCommand(update);
     log.debug("POST /cmd/{}/msp {}", deviceId, command);
     request("POST", "/cmd/" + encode(deviceId) + "/msp", command);
   }
@@ -138,10 +138,10 @@ public final class SkyportCloudClient implements DaikinCloud {
 
   // ---------------------------------------------------------------- requests
 
-  private JsonNode request(String method, String path, Object body) {
+  private JsonNode request(final String method, final String path, final Object body) {
     RuntimeException lastError = null;
 
-    for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         return dispatch(method, path, body, accessToken(), attempt);
       } catch (DaikinAuthException e) {
@@ -165,7 +165,7 @@ public final class SkyportCloudClient implements DaikinCloud {
   }
 
   private void backoff(String method, String path, int attempt, RuntimeException cause) {
-    long millis = (long) Math.pow(2, attempt - 1) * 1_000L;
+    final var millis = (long) Math.pow(2, attempt - 1) * 1_000L;
     log.debug(
         "{} {} failed (attempt {}/{}), retrying in {}ms: {}",
         method, path, attempt, maxAttempts, millis, cause.getMessage());
@@ -178,7 +178,7 @@ public final class SkyportCloudClient implements DaikinCloud {
    * @param bearer the session token, or null for the login call itself
    */
   private JsonNode dispatch(String method, String path, Object body, String bearer, int attempt) {
-    HttpRequest.Builder request =
+    final var request =
         HttpRequest.newBuilder(URI.create(baseUrl + path))
             .timeout(timeout)
             .header("Accept", "application/json");
@@ -206,8 +206,8 @@ public final class SkyportCloudClient implements DaikinCloud {
       throw new DaikinNetworkException(method + " " + path + " was interrupted", e);
     }
 
-    int status = response.statusCode();
-    String text = response.body() == null ? "" : response.body();
+    final var status = response.statusCode();
+    final String text = response.body() == null ? "" : response.body();
 
     // The session can end between our expiry estimate and the request. Log in again once
     // and let the retry loop take another pass.
@@ -218,7 +218,7 @@ public final class SkyportCloudClient implements DaikinCloud {
     }
 
     if (status == 429) {
-      Duration retryAfter =
+      final var retryAfter =
           DaikinOneClient.parseRetryAfter(response.headers().firstValue("retry-after").orElse(null), now())
               .orElse(Duration.ofSeconds(60));
       pauseFor(retryAfter);
@@ -310,9 +310,9 @@ public final class SkyportCloudClient implements DaikinCloud {
               + " authentication is on for this account, this bridge cannot complete it yet.");
     }
 
-    long ttlSeconds = session.path("ExpiresIn").asLong(session.path("expiresIn").asLong(0));
-    Duration ttl = ttlSeconds > 0 ? Duration.ofSeconds(ttlSeconds) : FALLBACK_TOKEN_TTL;
-    Duration effective = ttl.minus(TOKEN_EXPIRY_MARGIN);
+    final var ttlSeconds = session.path("ExpiresIn").asLong(session.path("expiresIn").asLong(0));
+    final Duration ttl = ttlSeconds > 0 ? Duration.ofSeconds(ttlSeconds) : FALLBACK_TOKEN_TTL;
+    var effective = ttl.minus(TOKEN_EXPIRY_MARGIN);
     if (effective.compareTo(Duration.ofSeconds(30)) < 0) {
       effective = Duration.ofSeconds(30);
     }
@@ -332,9 +332,9 @@ public final class SkyportCloudClient implements DaikinCloud {
     while (true) {
       long waitMillis;
       synchronized (lock) {
-        Instant now = now();
-        long untilPause = Duration.between(now, pausedUntil).toMillis();
-        long untilFloor = Duration.between(now, lastRequestStartedAt.plus(minRequestInterval)).toMillis();
+        final var now = now();
+        final var untilPause = Duration.between(now, pausedUntil).toMillis();
+        final var untilFloor = Duration.between(now, lastRequestStartedAt.plus(minRequestInterval)).toMillis();
         waitMillis = Math.max(untilPause, untilFloor);
         if (waitMillis <= 0) {
           lastRequestStartedAt = now;
@@ -345,9 +345,9 @@ public final class SkyportCloudClient implements DaikinCloud {
     }
   }
 
-  private void pauseFor(Duration duration) {
+  private void pauseFor(final Duration duration) {
     synchronized (lock) {
-      Instant candidate = now().plus(duration);
+      final var candidate = now().plus(duration);
       if (candidate.isAfter(pausedUntil)) {
         pausedUntil = candidate;
       }
@@ -357,12 +357,12 @@ public final class SkyportCloudClient implements DaikinCloud {
   // ----------------------------------------------------------------- helpers
 
   /** ": message" from a JSON error body, or nothing. Never echoes the request. */
-  private static String messageSuffix(String body) {
+  private static String messageSuffix(final String body) {
     if (body == null || body.isBlank()) {
       return "";
     }
     try {
-      String message = MAPPER.readTree(body).path("message").asString("");
+      final var message = MAPPER.readTree(body).path("message").asString("");
       return message.isBlank() ? "" : ": " + SkyportPayload.truncate(message);
     } catch (Exception e) {
       return "";
@@ -373,7 +373,7 @@ public final class SkyportCloudClient implements DaikinCloud {
     return clock.get();
   }
 
-  private static void sleep(long millis) {
+  private static void sleep(final long millis) {
     try {
       Thread.sleep(millis);
     } catch (InterruptedException e) {
@@ -382,7 +382,7 @@ public final class SkyportCloudClient implements DaikinCloud {
     }
   }
 
-  private static String writeJson(Object value) {
+  private static String writeJson(final Object value) {
     try {
       return MAPPER.writeValueAsString(value);
     } catch (Exception e) {
@@ -390,16 +390,16 @@ public final class SkyportCloudClient implements DaikinCloud {
     }
   }
 
-  private static String encode(String value) {
+  private static String encode(final String value) {
     return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
   }
 
-  private static boolean isBlank(String value) {
+  private static boolean isBlank(final String value) {
     return value == null || value.isBlank();
   }
 
-  private static String describe(Throwable error) {
-    for (Throwable current = error; current != null; current = current.getCause()) {
+  private static String describe(final Throwable error) {
+    for (var current = error; current != null; current = current.getCause()) {
       if (current.getMessage() != null && !current.getMessage().isBlank()) {
         return current == error
             ? current.getMessage()
@@ -419,40 +419,40 @@ public final class SkyportCloudClient implements DaikinCloud {
     private int maxAttempts = 3;
     private Supplier<Instant> clock = Instant::now;
 
-    public Builder email(String value) {
+    public Builder email(final String value) {
       this.email = value;
       return this;
     }
 
-    public Builder password(String value) {
+    public Builder password(final String value) {
       this.password = value;
       return this;
     }
 
-    public Builder baseUrl(String value) {
+    public Builder baseUrl(final String value) {
       if (value != null && !value.isBlank()) {
         this.baseUrl = value;
       }
       return this;
     }
 
-    public Builder timeout(Duration value) {
+    public Builder timeout(final Duration value) {
       this.timeout = value;
       return this;
     }
 
-    public Builder minRequestInterval(Duration value) {
+    public Builder minRequestInterval(final Duration value) {
       this.minRequestInterval = value;
       return this;
     }
 
-    public Builder maxAttempts(int value) {
+    public Builder maxAttempts(final int value) {
       this.maxAttempts = value;
       return this;
     }
 
     /** Overridable clock, so session-expiry behaviour can be tested without waiting. */
-    public Builder clock(Supplier<Instant> value) {
+    public Builder clock(final Supplier<Instant> value) {
       this.clock = value;
       return this;
     }

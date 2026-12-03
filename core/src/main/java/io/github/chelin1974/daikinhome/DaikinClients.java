@@ -9,7 +9,7 @@ public final class DaikinClients {
 
   private DaikinClients() {}
 
-  public static DaikinCloud create(BridgeSettings settings) {
+  public static DaikinCloud create(final BridgeSettings settings) {
     return switch (settings.backend()) {
       case SKYPORT ->
           SkyportCloudClient.builder()
@@ -30,7 +30,7 @@ public final class DaikinClients {
   }
 
   /** Where to look when an account shows no thermostats, by backend. */
-  public static String noDevicesHint(BridgeSettings settings) {
+  public static String noDevicesHint(final BridgeSettings settings) {
     return switch (settings.backend()) {
       case SKYPORT ->
           "Confirm you can see the thermostats in the SkyportHome app with this login. If the"

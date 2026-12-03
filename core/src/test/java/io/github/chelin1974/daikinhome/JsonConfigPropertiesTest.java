@@ -21,27 +21,27 @@ class JsonConfigPropertiesTest {
 
   @TempDir Path directory;
 
-  private Path write(String json) throws IOException {
-    Path file = directory.resolve("daikin.config.json");
+  private Path write(final String json) throws IOException {
+    final var file = directory.resolve("daikin.config.json");
     Files.writeString(file, json);
     return file;
   }
 
   @Test
   void translatesCamelCaseToSpringPropertyNames() throws IOException {
-    Map<String, Object> properties =
+    final var properties =
         JsonConfig.readAsProperties(
             write(
                 """
-                {
-                  "apiKey": "key-1",
-                  "email": "you@example.com",
-                  "integratorToken": "token-1",
-                  "pollIntervalSeconds": 240,
-                  "showOutdoorTemperatureSensor": true,
-                  "bridgeName": "Upstairs"
-                }
-                """));
+                    {
+                      "apiKey": "key-1",
+                      "email": "you@example.com",
+                      "integratorToken": "token-1",
+                      "pollIntervalSeconds": 240,
+                      "showOutdoorTemperatureSensor": true,
+                      "bridgeName": "Upstairs"
+                    }
+                    """));
 
     assertEquals("key-1", properties.get("daikin.api-key"));
     assertEquals("you@example.com", properties.get("daikin.email"));
@@ -54,7 +54,7 @@ class JsonConfigPropertiesTest {
   /** The file says "port"; the service has an HTTP port too, so this one is spelled out. */
   @Test
   void renamesPortToHomekitPort() throws IOException {
-    Map<String, Object> properties = JsonConfig.readAsProperties(write("{\"port\": 51827}"));
+    final var properties = JsonConfig.readAsProperties(write("{\"port\": 51827}"));
 
     assertEquals(51827, properties.get("daikin.homekit-port"));
     assertFalse(properties.containsKey("daikin.port"));
@@ -62,16 +62,16 @@ class JsonConfigPropertiesTest {
 
   @Test
   void readsTheSkyportShape() throws IOException {
-    Map<String, Object> properties =
+    final var properties =
         JsonConfig.readAsProperties(
             write(
                 """
-                {
-                  "backend": "skyport",
-                  "email": "you@example.com",
-                  "password": "secret"
-                }
-                """));
+                    {
+                      "backend": "skyport",
+                      "email": "you@example.com",
+                      "password": "secret"
+                    }
+                    """));
 
     assertEquals("skyport", properties.get("daikin.backend"));
     assertEquals("secret", properties.get("daikin.password"));
@@ -84,19 +84,19 @@ class JsonConfigPropertiesTest {
    */
   @Test
   void leavesOutAbsentAndBlankValues() throws IOException {
-    Map<String, Object> properties =
+    final var properties =
         JsonConfig.readAsProperties(
             write(
                 """
-                {
-                  "email": "you@example.com",
-                  "prometheusUrl": "",
-                  "bridgeName": "   "
-                }
-                """));
+                    {
+                      "email": "you@example.com",
+                      "prometheusUrl": "",
+                      "bridgeName": "   "
+                    }
+                    """));
 
     // data-directory is always emitted - see readAsProperties - so compare the rest.
-    Map<String, Object> withoutDataDirectory = new java.util.LinkedHashMap<>(properties);
+    final var withoutDataDirectory = new java.util.LinkedHashMap<String, Object>(properties);
     withoutDataDirectory.remove("daikin.data-directory");
     assertEquals(Map.of("daikin.email", "you@example.com"), withoutDataDirectory);
   }
@@ -104,18 +104,18 @@ class JsonConfigPropertiesTest {
   /** The example files carry their own commentary under keys Jackson should ignore. */
   @Test
   void ignoresUnknownKeys() throws IOException {
-    Map<String, Object> properties =
+    final var properties =
         JsonConfig.readAsProperties(
             write("{\"_comment\": \"copy me\", \"email\": \"you@example.com\"}"));
 
-    Map<String, Object> withoutDataDirectory = new java.util.LinkedHashMap<>(properties);
+    final var withoutDataDirectory = new java.util.LinkedHashMap<String, Object>(properties);
     withoutDataDirectory.remove("daikin.data-directory");
     assertEquals(Map.of("daikin.email", "you@example.com"), withoutDataDirectory);
   }
 
   @Test
   void trimsSurroundingWhitespace() throws IOException {
-    Map<String, Object> properties =
+    final var properties =
         JsonConfig.readAsProperties(write("{\"email\": \"  you@example.com  \"}"));
 
     assertEquals("you@example.com", properties.get("daikin.email"));
@@ -130,9 +130,9 @@ class JsonConfigPropertiesTest {
    */
   @Test
   void resolvesRelativeStoragePathAgainstTheFilesDirectory() throws IOException {
-    Path file = write("{\"storagePath\": \"state/daikin.json\"}");
+    final var file = write("{\"storagePath\": \"state/daikin.json\"}");
 
-    Map<String, Object> properties = JsonConfig.readAsProperties(file);
+    final var properties = JsonConfig.readAsProperties(file);
 
     assertEquals("state/daikin.json", properties.get("daikin.storage-path"));
     assertEquals(directory.toString(), properties.get("daikin.data-directory"));
@@ -151,7 +151,7 @@ class JsonConfigPropertiesTest {
 
   @Test
   void keepsAnAbsoluteStoragePath() throws IOException {
-    Map<String, Object> properties =
+    final var properties =
         JsonConfig.readAsProperties(write("{\"storagePath\": \"/data/daikin-home.state.json\"}"));
 
     assertEquals("/data/daikin-home.state.json", properties.get("daikin.storage-path"));
@@ -159,7 +159,7 @@ class JsonConfigPropertiesTest {
 
   @Test
   void rejectsAFileThatIsNotThere() {
-    SettingsException thrown =
+    final SettingsException thrown =
         assertThrows(
             SettingsException.class,
             () -> JsonConfig.readAsProperties(directory.resolve("absent.json")));
@@ -169,9 +169,9 @@ class JsonConfigPropertiesTest {
 
   @Test
   void rejectsMalformedJsonWithTheFileName() throws IOException {
-    Path file = write("{\"email\": ");
+    final var file = write("{\"email\": ");
 
-    SettingsException thrown =
+    final SettingsException thrown =
         assertThrows(SettingsException.class, () -> JsonConfig.readAsProperties(file));
 
     assertTrue(thrown.getMessage().contains("could not parse"));
@@ -184,28 +184,28 @@ class JsonConfigPropertiesTest {
    */
   @Test
   void agreesWithTheSettingsReadingOnEverySharedField() throws IOException {
-    Path file =
+    final var file =
         write(
             """
-            {
-              "backend": "skyport",
-              "email": "you@example.com",
-              "password": "secret",
-              "bindAddress": "192.168.7.10",
-              "baseUrl": "https://example.invalid",
-              "pollIntervalSeconds": 300,
-              "requestTimeoutSeconds": 30,
-              "showIndoorHumidity": false,
-              "showOutdoorTemperatureSensor": false,
-              "bridgeName": "Upstairs",
-              "port": 51830,
-              "prometheusUrl": "http://localhost:9090",
-              "metricsIntervalSeconds": 120
-            }
-            """);
+                {
+                  "backend": "skyport",
+                  "email": "you@example.com",
+                  "password": "secret",
+                  "bindAddress": "192.168.7.10",
+                  "baseUrl": "https://example.invalid",
+                  "pollIntervalSeconds": 300,
+                  "requestTimeoutSeconds": 30,
+                  "showIndoorHumidity": false,
+                  "showOutdoorTemperatureSensor": false,
+                  "bridgeName": "Upstairs",
+                  "port": 51830,
+                  "prometheusUrl": "http://localhost:9090",
+                  "metricsIntervalSeconds": 120
+                }
+                """);
 
-    Map<String, Object> properties = JsonConfig.readAsProperties(file);
-    BridgeSettings settings = JsonConfig.load(file);
+    final var properties = JsonConfig.readAsProperties(file);
+    final var settings = JsonConfig.load(file);
 
     assertEquals(BridgeSettings.Backend.SKYPORT, settings.backend());
     assertEquals("skyport", properties.get("daikin.backend"));
@@ -247,7 +247,7 @@ class JsonConfigPropertiesTest {
    */
   @Test
   void carriesTheDashboardPasscodeWithoutPuttingItInSettings() throws Exception {
-    Path file = Files.createTempDirectory("daikin-passcode").resolve("daikin.config.json");
+    final var file = Files.createTempDirectory("daikin-passcode").resolve("daikin.config.json");
     Files.writeString(
         file,
         """
@@ -265,7 +265,7 @@ class JsonConfigPropertiesTest {
   /** Absent, not present and null, so application.yml's own value is left to stand. */
   @Test
   void omitsTheDashboardPasscodeWhenTheFileHasNone() throws Exception {
-    Path file = Files.createTempDirectory("daikin-no-passcode").resolve("daikin.config.json");
+    final var file = Files.createTempDirectory("daikin-no-passcode").resolve("daikin.config.json");
     Files.writeString(
         file,
         """

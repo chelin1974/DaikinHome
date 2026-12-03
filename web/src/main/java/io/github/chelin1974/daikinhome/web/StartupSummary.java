@@ -33,14 +33,14 @@ public class StartupSummary {
   private final Environment environment;
   private final DaikinProperties properties;
 
-  public StartupSummary(Environment environment, DaikinProperties properties) {
+  public StartupSummary(final Environment environment, final DaikinProperties properties) {
     this.environment = environment;
     this.properties = properties;
   }
 
   @EventListener(ApplicationReadyEvent.class)
   public void describeConfiguration() {
-    String file = environment.getProperty(JsonConfigEnvironmentPostProcessor.CONFIG_FILE_USED);
+    final var file = environment.getProperty(JsonConfigEnvironmentPostProcessor.CONFIG_FILE_USED);
     if (file == null || file.isBlank()) {
       log.info(
           "no configuration file was read; settings come from DAIKIN_* environment variables "
@@ -78,11 +78,11 @@ public class StartupSummary {
   }
 
   /** Present or absent, and how long - never the value. */
-  private static String redact(String secret) {
+  private static String redact(final String secret) {
     return secret == null || secret.isBlank() ? "not set" : "set (" + secret.length() + " chars)";
   }
 
-  private static String describe(String value) {
+  private static String describe(final String value) {
     return value == null || value.isBlank() ? "not set" : value;
   }
 }

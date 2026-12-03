@@ -25,7 +25,7 @@ public class ThermostatController {
   private final ThermostatGateway gateway;
   private final PasscodeGuard guard;
 
-  public ThermostatController(ThermostatGateway gateway, PasscodeGuard guard) {
+  public ThermostatController(final ThermostatGateway gateway, final PasscodeGuard guard) {
     this.gateway = gateway;
     this.guard = guard;
   }
@@ -45,7 +45,7 @@ public class ThermostatController {
    * Daikin rate limits anything faster. Use {@code POST /refresh} to force a read.
    */
   @GetMapping("/{id}")
-  public ThermostatDto get(@PathVariable String id) {
+  public ThermostatDto get(@PathVariable final String id) {
     return ThermostatDto.of(summary(id), gateway.state(id));
   }
 
@@ -61,12 +61,12 @@ public class ThermostatController {
    */
   @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<Object> update(
-      @PathVariable String id,
-      @RequestBody ThermostatUpdateRequest request,
-      @RequestHeader(name = "X-Passcode", required = false) String passcode,
-      HttpServletRequest http) {
+      @PathVariable final String id,
+      @RequestBody final ThermostatUpdateRequest request,
+      @RequestHeader(name = "X-Passcode", required = false) final String passcode,
+      final HttpServletRequest http) {
 
-    Optional<ResponseEntity<Object>> refused = guard.check(passcode, http.getRemoteAddr());
+    final var refused = guard.check(passcode, http.getRemoteAddr());
     if (refused.isPresent()) {
       return refused.get();
     }
@@ -89,11 +89,11 @@ public class ThermostatController {
    */
   @PostMapping("/{id}/refresh")
   public ResponseEntity<Object> refresh(
-      @PathVariable String id,
-      @RequestHeader(name = "X-Passcode", required = false) String passcode,
-      HttpServletRequest http) {
+      @PathVariable final String id,
+      @RequestHeader(name = "X-Passcode", required = false) final String passcode,
+      final HttpServletRequest http) {
 
-    Optional<ResponseEntity<Object>> refused = guard.check(passcode, http.getRemoteAddr());
+    final var refused = guard.check(passcode, http.getRemoteAddr());
     if (refused.isPresent()) {
       return refused.get();
     }
@@ -103,7 +103,7 @@ public class ThermostatController {
     return ResponseEntity.ok(ThermostatDto.of(summary(id), gateway.state(id)));
   }
 
-  private DaikinDeviceSummary summary(String id) {
+  private DaikinDeviceSummary summary(final String id) {
     return gateway
         .device(id)
         .orElseThrow(() -> new NoSuchElementException("no thermostat with id " + id));

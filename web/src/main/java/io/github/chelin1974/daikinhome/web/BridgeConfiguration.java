@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 public class BridgeConfiguration {
 
   @Bean
-  public DaikinHomeBridge daikinHomeBridge(DaikinProperties properties) {
+  public DaikinHomeBridge daikinHomeBridge(final DaikinProperties properties) {
     return new DaikinHomeBridge(properties.toBridgeSettings());
   }
 }

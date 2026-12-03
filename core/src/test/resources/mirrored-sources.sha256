@@ -2,6 +2,6 @@
 # See MirroredSourcesTest. The same digests appear in DaikinHome, SpanHome and
 # CellGateHome; change a mirrored file in one and you must port it and update all three.
 
-FileAuthInfo 36a35a20c1b2bda480d5f5638ac34245b4a8dbd928b9e37fc2c96216c3ba2f22
-MdnsWatchdog 6bf3d9fbb59dd13286715a14700947279f8a03ede441f1ee0ef415e17bd68928
-NetworkAddresses ef0e4e51cf73da7b8e4487493e4d623a58ca6af526c390fab692369cdbeaec94
+FileAuthInfo edde92e0bc944520db89cf131e6b8b5d7d339a68d7d49ab7b8ac9c26f106590d
+MdnsWatchdog 86963c46077a7cb93f06a23d14b41b3e71889827d2e52e51d2cf6fee3ff493a2
+NetworkAddresses b291aa1c72f9388e544b4aab1086dc199531b72323c1928a5e6f9ed1d9b5391e

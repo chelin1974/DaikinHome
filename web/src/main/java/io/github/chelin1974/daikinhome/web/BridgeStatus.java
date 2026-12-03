@@ -30,11 +30,11 @@ public class BridgeStatus {
     this.permanentlyFailed = false;
   }
 
-  void recoverable(String message) {
+  void recoverable(final String message) {
     this.lastError = message;
   }
 
-  void permanent(String message) {
+  void permanent(final String message) {
     this.lastError = message;
     this.permanentlyFailed = true;
   }
