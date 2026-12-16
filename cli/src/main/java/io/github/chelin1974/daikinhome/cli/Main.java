@@ -29,8 +29,8 @@ public final class Main {
 
   private Main() {}
 
-  public static void main(String[] args) {
-    Map<String, String> options = parseArgs(args);
+  public static void main(final String[] args) {
+    final var options = parseArgs(args);
 
     if (options.containsKey("help") || options.containsKey("h")) {
       System.out.println(
@@ -44,10 +44,10 @@ public final class Main {
       return;
     }
 
-    Path configPath = Path.of(options.getOrDefault("config", "daikin.config.json"));
+    final Path configPath = Path.of(options.getOrDefault("config", "daikin.config.json"));
 
     try {
-      BridgeSettings settings = JsonConfig.load(configPath);
+      final var settings = JsonConfig.load(configPath);
 
       if (options.containsKey("probe")) {
         System.exit(ProbeTool.run(settings));
@@ -61,7 +61,7 @@ public final class Main {
             BridgeSettings.MIN_POLL_INTERVAL.toSeconds());
       }
 
-      DaikinHomeBridge bridge = new DaikinHomeBridge(settings);
+      final var bridge = new DaikinHomeBridge(settings);
       Runtime.getRuntime().addShutdownHook(new Thread(bridge::stop, "daikin-home-shutdown"));
 
       // If the mDNS responder dies the bridge is invisible to Apple Home and JmDNS will
@@ -93,13 +93,13 @@ public final class Main {
   }
 
   /** Parses {@code --key value} and {@code --flag} into a map. */
-  static Map<String, String> parseArgs(String[] args) {
-    Map<String, String> options = new LinkedHashMap<>();
-    for (int i = 0; i < args.length; i++) {
+  static Map<String, String> parseArgs(final String[] args) {
+    final var options = new LinkedHashMap<String, String>();
+    for (var i = 0; i < args.length; i++) {
       if (!args[i].startsWith("--")) {
         continue;
       }
-      String key = args[i].substring(2);
+      final var key = args[i].substring(2);
       if (i + 1 < args.length && !args[i + 1].startsWith("--")) {
         options.put(key, args[++i]);
       } else {

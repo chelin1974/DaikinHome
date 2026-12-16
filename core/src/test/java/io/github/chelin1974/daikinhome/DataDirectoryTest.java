@@ -26,13 +26,13 @@ class DataDirectoryTest {
 
   @TempDir Path directory;
 
-  private Path write(String json) throws IOException {
-    Path file = directory.resolve("daikin.config.json");
+  private Path write(final String json) throws IOException {
+    final var file = directory.resolve("daikin.config.json");
     Files.writeString(file, json);
     return file;
   }
 
-  private static BridgeSettings fromProperties(Map<String, Object> properties) {
+  private static BridgeSettings fromProperties(final Map<String, Object> properties) {
     return BridgeSettings.builder()
         .email("a@b.com")
         .password("x")
@@ -44,7 +44,7 @@ class DataDirectoryTest {
   @Test
   @DisplayName("with no dataDirectory, the state file sits beside the config file")
   void defaultsToTheConfigDirectory() throws IOException {
-    Path file = write("{\"email\":\"a@b.com\",\"password\":\"x\"}");
+    final var file = write("{\"email\":\"a@b.com\",\"password\":\"x\"}");
 
     assertEquals(
         directory.resolve(BridgeSettings.DEFAULT_STATE_FILE), JsonConfig.load(file).storagePath());
@@ -57,10 +57,10 @@ class DataDirectoryTest {
   @Test
   @DisplayName("an absolute dataDirectory is taken as given, by both routes")
   void absoluteDataDirectory() throws IOException {
-    Path file =
+    final var file =
         write("{\"email\":\"a@b.com\",\"password\":\"x\",\"dataDirectory\":\"/data\"}");
 
-    Path expected = Path.of("/data", BridgeSettings.DEFAULT_STATE_FILE);
+    final Path expected = Path.of("/data", BridgeSettings.DEFAULT_STATE_FILE);
     assertEquals(expected, JsonConfig.load(file).storagePath());
     assertEquals(expected, fromProperties(JsonConfig.readAsProperties(file)).storagePath());
   }
@@ -68,9 +68,9 @@ class DataDirectoryTest {
   @Test
   @DisplayName("a relative dataDirectory is resolved against the config file, by both routes")
   void relativeDataDirectory() throws IOException {
-    Path file = write("{\"email\":\"a@b.com\",\"password\":\"x\",\"dataDirectory\":\"data\"}");
+    final var file = write("{\"email\":\"a@b.com\",\"password\":\"x\",\"dataDirectory\":\"data\"}");
 
-    Path expected = directory.resolve("data").resolve(BridgeSettings.DEFAULT_STATE_FILE);
+    final var expected = directory.resolve("data").resolve(BridgeSettings.DEFAULT_STATE_FILE);
     assertEquals(expected, JsonConfig.load(file).storagePath());
     assertEquals(expected, fromProperties(JsonConfig.readAsProperties(file)).storagePath());
   }
@@ -82,7 +82,7 @@ class DataDirectoryTest {
   @Test
   @DisplayName("a relative storagePath stays inside the data directory, by both routes")
   void relativeStoragePathStaysInsideTheDataDirectory() throws IOException {
-    Path file =
+    final var file =
         write(
             "{\"email\":\"a@b.com\",\"password\":\"x\",\"dataDirectory\":\"/data\","
                 + "\"storagePath\":\"state.json\"}");
@@ -97,7 +97,7 @@ class DataDirectoryTest {
   @Test
   @DisplayName("an absolute storagePath wins over the data directory")
   void absoluteStoragePathWins() throws IOException {
-    Path file =
+    final var file =
         write(
             "{\"email\":\"a@b.com\",\"password\":\"x\",\"dataDirectory\":\"/data\","
                 + "\"storagePath\":\"/elsewhere/state.json\"}");

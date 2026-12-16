@@ -61,12 +61,12 @@ public final class DaikinMetrics {
   private DaikinMetrics() {}
 
   /** Every thermostat's readings. A thermostat whose state can't be read is skipped. */
-  public static List<Point> collect(ThermostatGateway gateway) {
-    List<Point> points = new ArrayList<>();
+  public static List<Point> collect(final ThermostatGateway gateway) {
+    final var points = new ArrayList<Point>();
     if (!gateway.isRunning()) {
       return points;
     }
-    for (DaikinDeviceSummary summary : gateway.devices()) {
+    for (final var summary : gateway.devices()) {
       DaikinDevice d;
       try {
         d = gateway.state(summary.id());
@@ -83,13 +83,13 @@ public final class DaikinMetrics {
 
   /** One thermostat's readings. Pure, for tests. */
   static List<Point> points(DaikinDeviceSummary summary, DaikinDevice d) {
-    Map<String, String> attrs = new LinkedHashMap<>();
+    final var attrs = new LinkedHashMap<String, String>();
     attrs.put("thermostat", summary.name() == null ? summary.id() : summary.name().trim());
     attrs.put("thermostat.id", summary.id());
     if (summary.locationName() != null && !summary.locationName().isBlank()) {
       attrs.put("location", summary.locationName().trim());
     }
-    List<Point> points = new ArrayList<>();
+    final var points = new ArrayList<Point>();
     add(points, "daikin.indoor.temperature", "Cel", "Indoor temperature", d.tempIndoor, attrs);
     add(points, "daikin.indoor.humidity", "%", "Indoor relative humidity", d.humIndoor, attrs);
     add(points, "daikin.outdoor.temperature", "Cel", "Outdoor temperature", d.tempOutdoor, attrs);
@@ -103,59 +103,59 @@ public final class DaikinMetrics {
     return points;
   }
 
-  private static void add(List<Point> points, String name, String unit, String description, Double value,
-      Map<String, String> attrs) {
+  private static void add(final List<Point> points, final String name, final String unit, final String description, final Double value,
+      final Map<String, String> attrs) {
     if (value != null && Double.isFinite(value)) {
       points.add(new Point(name, unit, description, value, attrs));
     }
   }
 
-  private static void oneHot(List<Point> points, String name, String key, String description,
-      Map<Integer, String> states, Integer current, Map<String, String> attrs) {
+  private static void oneHot(final List<Point> points, final String name, final String key, final String description,
+      final Map<Integer, String> states, final Integer current, final Map<String, String> attrs) {
     if (current == null || !states.containsKey(current)) {
       return;
     }
     states.forEach((code, label) -> {
-      Map<String, String> a = new LinkedHashMap<>(attrs);
+      final var a = new LinkedHashMap<String, String>(attrs);
       a.put(key, label);
       points.add(new Point(name, "", description, code.equals(current) ? 1 : 0, a));
     });
   }
 
   /** The OTLP JSON request. Points with the same name become one gauge with several data points. */
-  public static Map<String, Object> request(List<Point> points, long nowNanos, Map<String, String> resource, String version) {
-    Map<String, Map<String, Object>> metrics = new LinkedHashMap<>();
-    for (Point point : points) {
-      Map<String, Object> metric = metrics.computeIfAbsent(point.name(), name -> {
-        Map<String, Object> m = new LinkedHashMap<>();
+  public static Map<String, Object> request(final List<Point> points, final long nowNanos, final Map<String, String> resource, final String version) {
+    final var metrics = new LinkedHashMap<String, Map<String, Object>>();
+    for (final var point : points) {
+      final var metric = metrics.computeIfAbsent(point.name(), name -> {
+        final var m = new LinkedHashMap<String, Object>();
         m.put("name", name);
         m.put("unit", point.unit());
         m.put("description", point.description());
-        Map<String, Object> gauge = new LinkedHashMap<>();
+        final var gauge = new LinkedHashMap<String, Object>();
         gauge.put("dataPoints", new ArrayList<>());
         m.put("gauge", gauge);
         return m;
       });
       @SuppressWarnings("unchecked")
-      List<Object> dataPoints = (List<Object>) ((Map<String, Object>) metric.get("gauge")).get("dataPoints");
-      Map<String, Object> dp = new LinkedHashMap<>();
+      final var dataPoints = (List<Object>) ((Map<String, Object>) metric.get("gauge")).get("dataPoints");
+      final var dp = new LinkedHashMap<String, Object>();
       dp.put("attributes", attributes(point.attributes()));
       // OTLP JSON carries 64-bit integers as strings.
       dp.put("timeUnixNano", Long.toString(nowNanos));
       dp.put("asDouble", point.value());
       dataPoints.add(dp);
     }
-    Map<String, Object> scope = new LinkedHashMap<>();
+    final var scope = new LinkedHashMap<String, Object>();
     scope.put("scope", Map.of("name", "io.github.chelin1974.daikinhome", "version", version));
     scope.put("metrics", new ArrayList<>(metrics.values()));
-    Map<String, Object> resourceMetrics = new LinkedHashMap<>();
+    final var resourceMetrics = new LinkedHashMap<String, Object>();
     resourceMetrics.put("resource", Map.of("attributes", attributes(resource)));
     resourceMetrics.put("scopeMetrics", List.of(scope));
     return Map.of("resourceMetrics", List.of(resourceMetrics));
   }
 
-  private static List<Object> attributes(Map<String, String> values) {
-    List<Object> out = new ArrayList<>();
+  private static List<Object> attributes(final Map<String, String> values) {
+    final var out = new ArrayList<Object>();
     values.forEach((key, value) -> out.add(Map.of("key", key, "value", Map.of("stringValue", value))));
     return out;
   }

@@ -17,7 +17,7 @@ public class DaikinHealthIndicator implements HealthIndicator {
   private final ThermostatGateway gateway;
   private final BridgeStatus status;
 
-  public DaikinHealthIndicator(ThermostatGateway gateway, BridgeStatus status) {
+  public DaikinHealthIndicator(final ThermostatGateway gateway, final BridgeStatus status) {
     this.gateway = gateway;
     this.status = status;
   }
@@ -27,10 +27,10 @@ public class DaikinHealthIndicator implements HealthIndicator {
     // A dead mDNS advertisement is as fatal as a bridge that never started: the thermostat
     // is unreachable from Apple Home either way. It is reported separately because the two
     // need different remedies - one is "wait for Daikin", the other is "restart me".
-    String advertisementFailure = gateway.advertisementFailure().orElse(null);
-    boolean healthy = gateway.isRunning() && advertisementFailure == null;
+    final var advertisementFailure = gateway.advertisementFailure().orElse(null);
+    final var healthy = gateway.isRunning() && advertisementFailure == null;
 
-    Health.Builder health = healthy ? Health.up() : Health.down();
+    final Health.Builder health = healthy ? Health.up() : Health.down();
 
     health
         .withDetail("running", gateway.isRunning())

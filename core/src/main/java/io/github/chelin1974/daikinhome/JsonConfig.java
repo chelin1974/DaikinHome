@@ -76,12 +76,12 @@ public final class JsonConfig {
     public String dashboardPasscode;
   }
 
-  public static BridgeSettings load(Path file) {
+  public static BridgeSettings load(final Path file) {
     return toSettings(read(file), file.toAbsolutePath().getParent());
   }
 
   /** Exposed for tests; {@code storageDirectory} is where the state file lands. */
-  static BridgeSettings toSettings(Raw raw, Path storageDirectory) {
+  static BridgeSettings toSettings(final Raw raw, final Path storageDirectory) {
     return BridgeSettings.builder()
         .backend(raw.backend)
         .password(raw.password)
@@ -106,7 +106,7 @@ public final class JsonConfig {
   }
 
   /** The raw poll interval, so the caller can warn that it was clamped. */
-  public static Integer requestedPollIntervalSeconds(Path file) {
+  public static Integer requestedPollIntervalSeconds(final Path file) {
     try {
       return new ObjectMapper().readValue(Files.readString(file), Raw.class).pollIntervalSeconds;
     } catch (IOException | JacksonException e) {
@@ -130,11 +130,11 @@ public final class JsonConfig {
    *
    * @throws SettingsException if the file cannot be read or is not valid JSON
    */
-  public static Map<String, Object> readAsProperties(Path file) {
-    Raw raw = read(file);
-    Path directory = file.toAbsolutePath().getParent();
+  public static Map<String, Object> readAsProperties(final Path file) {
+    final Raw raw = read(file);
+    final var directory = file.toAbsolutePath().getParent();
 
-    Map<String, Object> properties = new LinkedHashMap<>();
+    final var properties = new LinkedHashMap<String, Object>();
     put(properties, "backend", raw.backend);
     put(properties, "password", raw.password);
     put(properties, "bind-address", raw.bindAddress);
@@ -162,7 +162,7 @@ public final class JsonConfig {
     // storagePath is then passed through untouched, so BridgeSettings resolves it against that
     // directory exactly as it does for the CLI. Pre-resolving it here, as this used to, would
     // have quietly bypassed the data directory for anyone with a relative storagePath.
-    Path data =
+    final Path data =
         raw.dataDirectory == null || raw.dataDirectory.isBlank()
             ? directory
             : resolve(directory, raw.dataDirectory.strip());
@@ -175,19 +175,19 @@ public final class JsonConfig {
   }
 
   /** A configured path: absolute as given, relative against {@code base}. */
-  private static Path resolve(Path base, String configured) {
-    Path path = Path.of(configured);
+  private static Path resolve(final Path base, final String configured) {
+    final Path path = Path.of(configured);
     return path.isAbsolute() || base == null ? path : base.resolve(path);
   }
 
-  private static void put(Map<String, Object> properties, String name, Object value) {
+  private static void put(final Map<String, Object> properties, final String name, final Object value) {
     if (value == null || (value instanceof String text && text.isBlank())) {
       return;
     }
     properties.put("daikin." + name, value instanceof String text ? text.strip() : value);
   }
 
-  private static Raw read(Path file) {
+  private static Raw read(final Path file) {
     if (!Files.isReadable(file)) {
       throw new SettingsException(
           "cannot read the configuration file "

@@ -43,7 +43,7 @@ public record ThermostatUpdateRequest(String mode, Double heatSetpoint, Double c
    *
    * @throws IllegalArgumentException with the valid options, so a client can correct itself
    */
-  static int parseMode(String value) {
+  static int parseMode(final String value) {
     return switch (value.trim().toLowerCase(Locale.ROOT).replace("_", "").replace("-", "")) {
       case "off" -> DaikinMode.OFF;
       case "heat" -> DaikinMode.HEAT;

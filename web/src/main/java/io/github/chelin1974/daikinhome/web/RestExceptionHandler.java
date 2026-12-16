@@ -24,18 +24,18 @@ public class RestExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(RestExceptionHandler.class);
 
   @ExceptionHandler(NoSuchElementException.class)
-  public ProblemDetail notFound(NoSuchElementException e) {
+  public ProblemDetail notFound(final NoSuchElementException e) {
     return problem(HttpStatus.NOT_FOUND, e.getMessage());
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
-  public ProblemDetail badRequest(IllegalArgumentException e) {
+  public ProblemDetail badRequest(final IllegalArgumentException e) {
     return problem(HttpStatus.BAD_REQUEST, e.getMessage());
   }
 
   /** Our credentials, not the caller's — so this is a 502, not a 401. */
   @ExceptionHandler(DaikinAuthException.class)
-  public ProblemDetail daikinAuth(DaikinAuthException e) {
+  public ProblemDetail daikinAuth(final DaikinAuthException e) {
     log.error("Daikin rejected the bridge's credentials: {}", e.getMessage());
     return problem(
         HttpStatus.BAD_GATEWAY,
@@ -44,21 +44,21 @@ public class RestExceptionHandler {
   }
 
   @ExceptionHandler(DaikinNetworkException.class)
-  public ProblemDetail daikinUnreachable(DaikinNetworkException e) {
+  public ProblemDetail daikinUnreachable(final DaikinNetworkException e) {
     return problem(HttpStatus.GATEWAY_TIMEOUT, e.getMessage());
   }
 
   @ExceptionHandler(DaikinApiException.class)
-  public ProblemDetail daikinRejected(DaikinApiException e) {
+  public ProblemDetail daikinRejected(final DaikinApiException e) {
     // A 4xx from Daikin usually means the payload was wrong, which given the clamping in
     // Mapping means our request was wrong, not the caller's.
-    HttpStatus status =
+    final HttpStatus status =
         e.status() == 429 ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY;
     return problem(status, e.getMessage());
   }
 
-  private static ProblemDetail problem(HttpStatus status, String detail) {
-    ProblemDetail problem = ProblemDetail.forStatus(status);
+  private static ProblemDetail problem(final HttpStatus status, final String detail) {
+    final ProblemDetail problem = ProblemDetail.forStatus(status);
     problem.setDetail(detail);
     return problem;
   }

@@ -65,26 +65,26 @@ public class JsonConfigEnvironmentPostProcessor implements EnvironmentPostProces
   static final String CONFIG_FILE_USED = "daikin.config-file-used";
 
   @Override
-  public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication app) {
+  public void postProcessEnvironment(final ConfigurableEnvironment environment, final SpringApplication app) {
     addPropertySource(environment);
   }
 
-  private void addPropertySource(ConfigurableEnvironment environment) {
+  private void addPropertySource(final ConfigurableEnvironment environment) {
     // Re-entrant: Spring Boot may post-process the environment more than once (a bootstrap
     // context, a refresh), and the file should be read once.
     if (environment.getPropertySources().contains(PROPERTY_SOURCE_NAME)) {
       return;
     }
 
-    String configured = environment.getProperty(CONFIG_FILE_PROPERTY);
-    boolean explicit = configured != null && !configured.isBlank();
+    final var configured = environment.getProperty(CONFIG_FILE_PROPERTY);
+    final var explicit = configured != null && !configured.isBlank();
 
     Path file = null;
     if (explicit) {
       file = Path.of(configured.strip());
     } else {
-      for (String candidate : DEFAULT_CONFIG_FILES) {
-        Path path = Path.of(candidate);
+      for (final var candidate : DEFAULT_CONFIG_FILES) {
+        final Path path = Path.of(candidate);
         if (Files.isReadable(path)) {
           file = path;
           break;
@@ -96,7 +96,7 @@ public class JsonConfigEnvironmentPostProcessor implements EnvironmentPostProces
       }
     }
 
-    Map<String, Object> properties = new java.util.LinkedHashMap<>(JsonConfig.readAsProperties(file));
+    final var properties = new java.util.LinkedHashMap<String, Object>(JsonConfig.readAsProperties(file));
     if (properties.isEmpty()) {
       return;
     }
@@ -109,7 +109,7 @@ public class JsonConfigEnvironmentPostProcessor implements EnvironmentPostProces
 
     // Just below the environment variables, so DAIKIN_* still wins, and above
     // application.yml, so the file beats the built-in defaults.
-    MapPropertySource source = new MapPropertySource(PROPERTY_SOURCE_NAME, properties);
+    final var source = new MapPropertySource(PROPERTY_SOURCE_NAME, properties);
     if (environment
         .getPropertySources()
         .contains(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME)) {

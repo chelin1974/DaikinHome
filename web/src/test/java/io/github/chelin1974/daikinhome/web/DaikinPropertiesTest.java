@@ -16,15 +16,15 @@ import java.util.Map;
 
 class DaikinPropertiesTest {
 
-  private static DaikinProperties bind(Map<String, Object> values) {
-    ConfigurationPropertySource source = new MapConfigurationPropertySource(values);
+  private static DaikinProperties bind(final Map<String, Object> values) {
+    final var source = new MapConfigurationPropertySource(values);
     return new Binder(source).bind("daikin", DaikinProperties.class).orElseGet(DaikinProperties::new);
   }
 
   @Test
   @DisplayName("binds kebab-case keys the way Spring config files are written")
   void bindsKebabCase() {
-    DaikinProperties properties =
+    final DaikinProperties properties =
         bind(
             Map.of(
                 "daikin.api-key", "key",
@@ -34,7 +34,7 @@ class DaikinPropertiesTest {
                 "daikin.homekit-port", "51830",
                 "daikin.show-outdoor-temperature-sensor", "false"));
 
-    BridgeSettings settings = properties.toBridgeSettings();
+    final var settings = properties.toBridgeSettings();
 
     assertThat(settings.apiKey()).isEqualTo("key");
     assertThat(settings.pollInterval()).isEqualTo(Duration.ofSeconds(600));
@@ -45,7 +45,7 @@ class DaikinPropertiesTest {
   @Test
   @DisplayName("applies the same clamping the CLI gets")
   void clampsPollInterval() {
-    DaikinProperties properties =
+    final DaikinProperties properties =
         bind(
             Map.of(
                 "daikin.api-key", "key",
@@ -69,14 +69,14 @@ class DaikinPropertiesTest {
   @Test
   @DisplayName("binds the skyport backend from email and password alone")
   void bindsSkyport() {
-    DaikinProperties properties =
+    final DaikinProperties properties =
         bind(
             Map.of(
                 "daikin.backend", "skyport",
                 "daikin.email", "user@example.com",
                 "daikin.password", "secret"));
 
-    BridgeSettings settings = properties.toBridgeSettings();
+    final var settings = properties.toBridgeSettings();
 
     assertThat(settings.backend()).isEqualTo(BridgeSettings.Backend.SKYPORT);
     assertThat(settings.password()).isEqualTo("secret");
@@ -86,7 +86,7 @@ class DaikinPropertiesTest {
   @Test
   @DisplayName("defaults the state file to the working directory")
   void defaultsStoragePath() {
-    DaikinProperties properties =
+    final DaikinProperties properties =
         bind(
             Map.of(
                 "daikin.api-key", "key",

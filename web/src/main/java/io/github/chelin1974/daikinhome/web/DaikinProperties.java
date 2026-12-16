@@ -125,7 +125,7 @@ public class DaikinProperties {
     return backend;
   }
 
-  public void setBackend(String backend) {
+  public void setBackend(final String backend) {
     this.backend = backend;
   }
 
@@ -133,7 +133,7 @@ public class DaikinProperties {
     return password;
   }
 
-  public void setPassword(String password) {
+  public void setPassword(final String password) {
     this.password = password;
   }
 
@@ -141,7 +141,7 @@ public class DaikinProperties {
     return bindAddress;
   }
 
-  public void setBindAddress(String bindAddress) {
+  public void setBindAddress(final String bindAddress) {
     this.bindAddress = bindAddress;
   }
 
@@ -149,7 +149,7 @@ public class DaikinProperties {
     return apiKey;
   }
 
-  public void setApiKey(String apiKey) {
+  public void setApiKey(final String apiKey) {
     this.apiKey = apiKey;
   }
 
@@ -157,7 +157,7 @@ public class DaikinProperties {
     return email;
   }
 
-  public void setEmail(String email) {
+  public void setEmail(final String email) {
     this.email = email;
   }
 
@@ -165,7 +165,7 @@ public class DaikinProperties {
     return integratorToken;
   }
 
-  public void setIntegratorToken(String integratorToken) {
+  public void setIntegratorToken(final String integratorToken) {
     this.integratorToken = integratorToken;
   }
 
@@ -173,7 +173,7 @@ public class DaikinProperties {
     return baseUrl;
   }
 
-  public void setBaseUrl(String baseUrl) {
+  public void setBaseUrl(final String baseUrl) {
     this.baseUrl = baseUrl;
   }
 
@@ -181,7 +181,7 @@ public class DaikinProperties {
     return pollIntervalSeconds;
   }
 
-  public void setPollIntervalSeconds(Integer pollIntervalSeconds) {
+  public void setPollIntervalSeconds(final Integer pollIntervalSeconds) {
     this.pollIntervalSeconds = pollIntervalSeconds;
   }
 
@@ -189,7 +189,7 @@ public class DaikinProperties {
     return requestTimeoutSeconds;
   }
 
-  public void setRequestTimeoutSeconds(Integer requestTimeoutSeconds) {
+  public void setRequestTimeoutSeconds(final Integer requestTimeoutSeconds) {
     this.requestTimeoutSeconds = requestTimeoutSeconds;
   }
 
@@ -197,7 +197,7 @@ public class DaikinProperties {
     return showIndoorHumidity;
   }
 
-  public void setShowIndoorHumidity(Boolean showIndoorHumidity) {
+  public void setShowIndoorHumidity(final Boolean showIndoorHumidity) {
     this.showIndoorHumidity = showIndoorHumidity;
   }
 
@@ -205,7 +205,7 @@ public class DaikinProperties {
     return showOutdoorTemperatureSensor;
   }
 
-  public void setShowOutdoorTemperatureSensor(Boolean showOutdoorTemperatureSensor) {
+  public void setShowOutdoorTemperatureSensor(final Boolean showOutdoorTemperatureSensor) {
     this.showOutdoorTemperatureSensor = showOutdoorTemperatureSensor;
   }
 
@@ -213,7 +213,7 @@ public class DaikinProperties {
     return bridgeName;
   }
 
-  public void setBridgeName(String bridgeName) {
+  public void setBridgeName(final String bridgeName) {
     this.bridgeName = bridgeName;
   }
 
@@ -221,7 +221,7 @@ public class DaikinProperties {
     return homekitPort;
   }
 
-  public void setHomekitPort(Integer homekitPort) {
+  public void setHomekitPort(final Integer homekitPort) {
     this.homekitPort = homekitPort;
   }
 
@@ -229,7 +229,7 @@ public class DaikinProperties {
     return dataDirectory;
   }
 
-  public void setDataDirectory(String dataDirectory) {
+  public void setDataDirectory(final String dataDirectory) {
     this.dataDirectory = dataDirectory;
   }
 
@@ -237,7 +237,7 @@ public class DaikinProperties {
     return storagePath;
   }
 
-  public void setStoragePath(String storagePath) {
+  public void setStoragePath(final String storagePath) {
     this.storagePath = storagePath;
   }
 
@@ -245,7 +245,7 @@ public class DaikinProperties {
     return prometheusUrl;
   }
 
-  public void setPrometheusUrl(String prometheusUrl) {
+  public void setPrometheusUrl(final String prometheusUrl) {
     this.prometheusUrl = prometheusUrl;
   }
 
@@ -253,7 +253,7 @@ public class DaikinProperties {
     return otlpEndpoint;
   }
 
-  public void setOtlpEndpoint(String otlpEndpoint) {
+  public void setOtlpEndpoint(final String otlpEndpoint) {
     this.otlpEndpoint = otlpEndpoint;
   }
 
@@ -261,7 +261,7 @@ public class DaikinProperties {
     return metricsIntervalSeconds;
   }
 
-  public void setMetricsIntervalSeconds(Integer metricsIntervalSeconds) {
+  public void setMetricsIntervalSeconds(final Integer metricsIntervalSeconds) {
     this.metricsIntervalSeconds = metricsIntervalSeconds;
   }
 
@@ -269,7 +269,7 @@ public class DaikinProperties {
     return dashboardPasscode;
   }
 
-  public void setDashboardPasscode(String dashboardPasscode) {
+  public void setDashboardPasscode(final String dashboardPasscode) {
     this.dashboardPasscode = dashboardPasscode;
   }
 }

@@ -11,20 +11,20 @@ import org.junit.jupiter.api.Test;
 
 class NetworkAddressesTest {
 
-  private static Candidate c(String name, String ip) throws Exception {
+  private static Candidate c(final String name, final String ip) throws Exception {
     return new Candidate(name, InetAddress.getByName(ip));
   }
 
   @Test
   @DisplayName("prefers en0 over VPN, AirDrop and bridge interfaces")
   void prefersPrimary() throws Exception {
-    Candidate chosen =
+    final var chosen =
         NetworkAddresses.choose(
-                List.of(
-                    c("utun3", "10.8.0.2"),
-                    c("bridge100", "192.168.2.1"),
-                    c("en5", "192.168.1.40"),
-                    c("en0", "192.168.1.20")))
+            List.of(
+                c("utun3", "10.8.0.2"),
+                c("bridge100", "192.168.2.1"),
+                c("en5", "192.168.1.40"),
+                c("en0", "192.168.1.20")))
             .orElseThrow();
     assertEquals("en0", chosen.interfaceName());
   }
@@ -45,7 +45,7 @@ class NetworkAddressesTest {
   @Test
   @DisplayName("bindAddress flows through the settings")
   void settings() {
-    BridgeSettings settings =
+    final var settings =
         BridgeSettings.builder()
             .apiKey("k").email("e@example.com").integratorToken("t")
             .bindAddress(" 192.168.1.20 ")

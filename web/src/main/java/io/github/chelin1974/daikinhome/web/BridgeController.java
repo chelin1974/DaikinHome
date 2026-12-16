@@ -18,7 +18,7 @@ public class BridgeController {
   private final PasscodeGuard guard;
 
   public BridgeController(
-      ThermostatGateway gateway, BridgeStatus status, PasscodeGuard guard) {
+      final ThermostatGateway gateway, final BridgeStatus status, final PasscodeGuard guard) {
     this.gateway = gateway;
     this.status = status;
     this.guard = guard;
@@ -48,7 +48,7 @@ public class BridgeController {
 
   @GetMapping
   public BridgeStatusDto status() {
-    BridgeSettings settings = gateway.settings();
+    final var settings = gateway.settings();
 
     return new BridgeStatusDto(
         gateway.isRunning(),

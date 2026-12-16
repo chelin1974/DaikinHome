@@ -36,12 +36,12 @@ public class BridgeLifecycle {
   private final ScheduledExecutorService retries =
       Executors.newSingleThreadScheduledExecutor(
           runnable -> {
-            Thread thread = new Thread(runnable, "daikin-bridge-start");
+            final Thread thread = new Thread(runnable, "daikin-bridge-start");
             thread.setDaemon(true);
             return thread;
           });
 
-  public BridgeLifecycle(DaikinHomeBridge bridge, BridgeStatus status) {
+  public BridgeLifecycle(final DaikinHomeBridge bridge, final BridgeStatus status) {
     this.bridge = bridge;
     this.status = status;
     this.settings = bridge.settings();
@@ -89,7 +89,7 @@ public class BridgeLifecycle {
       // The whole cause chain, not just the outermost message: the wrapper names the
       // operation ("could not save HomeKit pairing state to /data/...") and only the cause
       // says whether that was a full disk or an unwritable volume.
-      String reason = Failures.describe(e);
+      final var reason = Failures.describe(e);
       status.recoverable(reason);
       log.warn(
           "could not start the HomeKit bridge, retrying in {}s: {}",

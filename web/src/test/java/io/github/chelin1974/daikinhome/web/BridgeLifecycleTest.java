@@ -12,7 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class BridgeLifecycleTest {
 
-  private static BridgeSettings settings(Path dir) {
+  private static BridgeSettings settings(final Path dir) {
     return BridgeSettings.builder()
         .apiKey("key")
         .email("user@example.com")
@@ -26,14 +26,14 @@ class BridgeLifecycleTest {
 
   @Test
   @DisplayName("starting the bridge does not block the ApplicationReadyEvent thread")
-  void startBridgeReturnsImmediately(@TempDir Path dir) throws Exception {
-    DaikinHomeBridge bridge = new DaikinHomeBridge(settings(dir));
-    BridgeStatus status = new BridgeStatus();
-    BridgeLifecycle lifecycle = new BridgeLifecycle(bridge, status);
+  void startBridgeReturnsImmediately(@TempDir final Path dir) throws Exception {
+    final var bridge = new DaikinHomeBridge(settings(dir));
+    final var status = new BridgeStatus();
+    final var lifecycle = new BridgeLifecycle(bridge, status);
 
-    long startedAt = System.nanoTime();
+    final var startedAt = System.nanoTime();
     lifecycle.startBridge();
-    long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
+    final var elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
 
     try {
       // Run inline, this takes as long as the Daikin client's connect-and-retry cycle —
@@ -44,7 +44,7 @@ class BridgeLifecycleTest {
           .isLessThan(500);
 
       // And the work really does happen, just not on this thread.
-      for (int i = 0; i < 100 && status.lastError() == null; i++) {
+      for (var i = 0; i < 100 && status.lastError() == null; i++) {
         TimeUnit.MILLISECONDS.sleep(100);
       }
       assertThat(status.lastError())

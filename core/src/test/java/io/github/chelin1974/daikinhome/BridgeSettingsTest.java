@@ -25,7 +25,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("names every missing credential in one message")
   void reportsAllMissingCredentials() {
-    SettingsException error =
+    final SettingsException error =
         assertThrows(SettingsException.class, () -> BridgeSettings.builder().build());
 
     assertTrue(error.getMessage().contains("apiKey"), error.getMessage());
@@ -80,7 +80,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("defaults the optional accessories on")
   void defaultsAccessories() {
-    BridgeSettings settings = credentials().build();
+    final var settings = credentials().build();
 
     assertTrue(settings.showIndoorHumidity());
     assertTrue(settings.showOutdoorTemperatureSensor());
@@ -91,7 +91,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("lets the opt-out flags turn accessories off")
   void honoursOptOut() {
-    BridgeSettings settings =
+    final var settings =
         credentials().showIndoorHumidity(false).showOutdoorTemperatureSensor(false).build();
 
     assertFalse(settings.showIndoorHumidity());
@@ -107,7 +107,7 @@ class BridgeSettingsTest {
 
   @Test
   @DisplayName("puts the state file in the storage directory by default")
-  void storagePathDefaultsToDirectory(@TempDir Path dir) {
+  void storagePathDefaultsToDirectory(@TempDir final Path dir) {
     assertEquals(
         dir.resolve(BridgeSettings.DEFAULT_STATE_FILE),
         credentials().storageDirectory(dir).build().storagePath());
@@ -115,7 +115,7 @@ class BridgeSettingsTest {
 
   @Test
   @DisplayName("an absolute storage path is taken as given")
-  void explicitStoragePathWins(@TempDir Path dir) {
+  void explicitStoragePathWins(@TempDir final Path dir) {
     assertEquals(
         Path.of("/var/lib/daikin/state.json"),
         credentials()
@@ -133,7 +133,7 @@ class BridgeSettingsTest {
    */
   @Test
   @DisplayName("a relative storage path is resolved against the config file's directory")
-  void relativeStoragePathResolvesAgainstTheConfigDirectory(@TempDir Path dir) {
+  void relativeStoragePathResolvesAgainstTheConfigDirectory(@TempDir final Path dir) {
     assertEquals(
         dir.resolve("data/daikin-home.state.json"),
         credentials()
@@ -166,7 +166,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("skyport needs only email and password")
   void skyportCredentials() {
-    BridgeSettings settings = skyport().build();
+    final var settings = skyport().build();
 
     assertEquals(BridgeSettings.Backend.SKYPORT, settings.backend());
     assertEquals("pw", settings.password());
@@ -177,7 +177,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("a password without an API key selects skyport")
   void infersSkyport() {
-    BridgeSettings settings =
+    final var settings =
         BridgeSettings.builder().email("user@example.com").password("pw").build();
     assertEquals(BridgeSettings.Backend.SKYPORT, settings.backend());
   }
@@ -196,10 +196,10 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("accepts the obvious spellings of each backend")
   void parsesBackendNames() {
-    for (String name : new String[] {"skyport", "SkyportHome", "SKYPORT", "skyport-cloud"}) {
+    for (final var name : new String[] {"skyport", "SkyportHome", "SKYPORT", "skyport-cloud"}) {
       assertEquals(BridgeSettings.Backend.SKYPORT, BridgeSettings.Backend.parse(name), name);
     }
-    for (String name : new String[] {"openapi", "open-api", "OPEN_API", "integrator"}) {
+    for (final var name : new String[] {"openapi", "open-api", "OPEN_API", "integrator"}) {
       assertEquals(BridgeSettings.Backend.OPEN_API, BridgeSettings.Backend.parse(name), name);
     }
   }
@@ -207,7 +207,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("an unknown backend is named in the error, with the valid choices")
   void rejectsUnknownBackend() {
-    SettingsException error =
+    final SettingsException error =
         assertThrows(SettingsException.class, () -> skyport().backend("homebridge").build());
     assertTrue(error.getMessage().contains("homebridge"), error.getMessage());
     assertTrue(error.getMessage().contains("skyport"), error.getMessage());
@@ -216,7 +216,7 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("skyport names its own missing settings, not the Open API's")
   void skyportMissingSettings() {
-    SettingsException error =
+    final SettingsException error =
         assertThrows(SettingsException.class, () -> BridgeSettings.builder().backend("skyport").build());
 
     assertTrue(error.getMessage().contains("email"), error.getMessage());
@@ -233,10 +233,10 @@ class BridgeSettingsTest {
   @Test
   @DisplayName("toString never includes a credential")
   void toStringRedacts() {
-    String text = skyport().password("hunter2").build().toString();
+    final var text = skyport().password("hunter2").build().toString();
     assertFalse(text.contains("hunter2"), text);
 
-    String openApi = credentials().apiKey("secret-key").integratorToken("secret-token").build().toString();
+    final var openApi = credentials().apiKey("secret-key").integratorToken("secret-token").build().toString();
     assertFalse(openApi.contains("secret-key"), openApi);
     assertFalse(openApi.contains("secret-token"), openApi);
   }
@@ -245,10 +245,10 @@ class BridgeSettingsTest {
   @DisplayName("metrics go to Prometheus' OTLP endpoint, or an explicit one, every 60 s by default")
   void metricsEndpoint() {
     assertNull(credentials().build().otlpEndpoint());
-    BridgeSettings prometheus = credentials().prometheusUrl("http://localhost:9090/").build();
+    final var prometheus = credentials().prometheusUrl("http://localhost:9090/").build();
     assertEquals("http://localhost:9090/api/v1/otlp/v1/metrics", prometheus.otlpEndpoint().toString());
     assertEquals(Duration.ofSeconds(60), prometheus.metricsInterval());
-    BridgeSettings collector = credentials()
+    final var collector = credentials()
         .prometheusUrl("http://localhost:9090").otlpEndpoint("http://collector:4318/v1/metrics")
         .metricsIntervalSeconds(3).build();
     assertEquals("http://collector:4318/v1/metrics", collector.otlpEndpoint().toString());

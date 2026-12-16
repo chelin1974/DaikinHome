@@ -34,7 +34,7 @@ public class MdnsLivenessMonitor {
   private final DaikinHomeBridge bridge;
   private final ApplicationEventPublisher events;
 
-  public MdnsLivenessMonitor(DaikinHomeBridge bridge, ApplicationEventPublisher events) {
+  public MdnsLivenessMonitor(final DaikinHomeBridge bridge, final ApplicationEventPublisher events) {
     this.bridge = bridge;
     this.events = events;
   }
@@ -45,7 +45,7 @@ public class MdnsLivenessMonitor {
   }
 
   /** Visible for tests. */
-  void markBroken(String reason) {
+  void markBroken(final String reason) {
     log.error(
         "marking this instance's liveness BROKEN so it gets restarted: {}", reason);
     AvailabilityChangeEvent.publish(events, this, LivenessState.BROKEN);

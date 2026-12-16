@@ -53,7 +53,7 @@ final class FakeDaikinCloud implements AutoCloseable {
   volatile String validToken = ACCESS_TOKEN;
 
   /** Invalidates any token the client already holds. */
-  void rotateToken(String next) {
+  void rotateToken(final String next) {
     validToken = next;
   }
 
@@ -88,10 +88,10 @@ final class FakeDaikinCloud implements AutoCloseable {
     return (String) device.get("id");
   }
 
-  private void handle(HttpExchange exchange) throws IOException {
-    String path = exchange.getRequestURI().getPath();
-    String method = exchange.getRequestMethod();
-    String body = new String(readAll(exchange.getRequestBody()), StandardCharsets.UTF_8);
+  private void handle(final HttpExchange exchange) throws IOException {
+    final var path = exchange.getRequestURI().getPath();
+    final var method = exchange.getRequestMethod();
+    final var body = new String(readAll(exchange.getRequestBody()), StandardCharsets.UTF_8);
 
     if (!API_KEY.equals(exchange.getRequestHeaders().getFirst("x-api-key"))) {
       respond(exchange, 403, Map.of("message", "bad api key"), null);
@@ -134,7 +134,7 @@ final class FakeDaikinCloud implements AutoCloseable {
     }
 
     if (method.equals("GET") && path.equals("/v1/devices/" + deviceId())) {
-      String retryAfter = rateLimitNextReadWithRetryAfter;
+      final var retryAfter = rateLimitNextReadWithRetryAfter;
       if (retryAfter != null) {
         rateLimitNextReadWithRetryAfter = null;
         respond(exchange, 429, Map.of("message", "slow down"), retryAfter);
@@ -156,7 +156,7 @@ final class FakeDaikinCloud implements AutoCloseable {
         return;
       }
       @SuppressWarnings("unchecked")
-      Map<String, Object> parsed = MAPPER.readValue(body, Map.class);
+      final var parsed = MAPPER.readValue(body, Map.class);
       writes.add(parsed);
       device.putAll(parsed);
       respond(exchange, 200, Map.of("message", "ok"), null);
@@ -166,20 +166,20 @@ final class FakeDaikinCloud implements AutoCloseable {
     respond(exchange, 404, Map.of("message", "no route for " + method + " " + path), null);
   }
 
-  private void respond(HttpExchange exchange, int status, Object payload, String retryAfter)
+  private void respond(final HttpExchange exchange, final int status, final Object payload, final String retryAfter)
       throws IOException {
-    byte[] bytes = MAPPER.writeValueAsBytes(payload);
+    final var bytes = MAPPER.writeValueAsBytes(payload);
     exchange.getResponseHeaders().add("Content-Type", "application/json");
     if (retryAfter != null) {
       exchange.getResponseHeaders().add("Retry-After", retryAfter);
     }
     exchange.sendResponseHeaders(status, bytes.length);
-    try (OutputStream out = exchange.getResponseBody()) {
+    try (var out = exchange.getResponseBody()) {
       out.write(bytes);
     }
   }
 
-  private static byte[] readAll(InputStream in) throws IOException {
+  private static byte[] readAll(final InputStream in) throws IOException {
     try (in) {
       return in.readAllBytes();
     }

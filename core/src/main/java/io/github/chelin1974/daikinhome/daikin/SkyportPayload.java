@@ -68,11 +68,11 @@ public final class SkyportPayload {
   // ------------------------------------------------------------------ units
 
   /** VUT to Celsius, or null for a missing, sentinel or nonsensical reading. */
-  public static Double vutToCelsius(JsonNode raw) {
+  public static Double vutToCelsius(final JsonNode raw) {
     if (raw == null || !raw.isNumber()) {
       return null;
     }
-    double value = raw.asDouble();
+    final var value = raw.asDouble();
     if (!Double.isFinite(value)
         || value < 0
         || value == SENSOR_OPEN
@@ -88,7 +88,7 @@ public final class SkyportPayload {
    *
    * <p>Rounds half up, so 22.25 °C becomes 124.5 → 125, never a value Daikin would reject.
    */
-  public static int celsiusToVut(double celsius) {
+  public static int celsiusToVut(final double celsius) {
     return (int) Math.round(2.0 * (celsius + 40.0));
   }
 
@@ -100,23 +100,23 @@ public final class SkyportPayload {
    * <p>Each entry carries {@code _id}; {@code name} can be an empty string, in which case the
    * location name is the best label available.
    */
-  public static List<DaikinDeviceSummary> toSummaries(JsonNode payload) {
+  public static List<DaikinDeviceSummary> toSummaries(final JsonNode payload) {
     if (payload == null || !payload.isArray()) {
       throw new DaikinExceptions.DaikinResponseException(
           "GET /devices returned an unexpected shape: " + truncate(String.valueOf(payload)));
     }
 
-    List<DaikinDeviceSummary> devices = new ArrayList<>();
-    for (JsonNode node : payload) {
+    final var devices = new ArrayList<DaikinDeviceSummary>();
+    for (final var node : payload) {
       if (node == null || !node.isObject()) {
         continue;
       }
-      Optional<String> id = text(node, "_id").or(() -> text(node, "id"));
+      final var id = text(node, "_id").or(() -> text(node, "id"));
       if (id.isEmpty()) {
         continue;
       }
-      String location = text(node, "locationName").orElse(null);
-      String name = text(node, "name").or(() -> Optional.ofNullable(location)).orElse(id.get());
+      final var location = text(node, "locationName").orElse(null);
+      final var name = text(node, "name").or(() -> Optional.ofNullable(location)).orElse(id.get());
       devices.add(
           new DaikinDeviceSummary(
               id.get(), name, text(node, "model").orElse(null), text(node, "fwVer").orElse(null), location));
@@ -132,13 +132,13 @@ public final class SkyportPayload {
    * <p>The whole raw payload is kept under {@code additional.skyport}, so {@code --probe}
    * shows exactly what the thermostat sent alongside what the bridge made of it.
    */
-  public static DaikinDevice toDevice(DaikinDeviceSummary summary, JsonNode live) {
+  public static DaikinDevice toDevice(final DaikinDeviceSummary summary, final JsonNode live) {
     if (live == null || !live.isObject()) {
       throw new DaikinExceptions.DaikinResponseException(
           "live data for " + summary.id() + " was not an object: " + truncate(String.valueOf(live)));
     }
 
-    DaikinDevice device = new DaikinDevice();
+    final var device = new DaikinDevice();
     device.id = summary.id();
     device.name = summary.name();
     device.model = summary.model();
@@ -158,8 +158,8 @@ public final class SkyportPayload {
     device.tempIndoor = vutToCelsius(live.get("spaceTemp"));
     device.humIndoor = toHumidity(live.get("humidity"));
 
-    for (String field : OUTDOOR_TEMPERATURE_FIELDS) {
-      Double outdoor = vutToCelsius(live.get(field));
+    for (final var field : OUTDOOR_TEMPERATURE_FIELDS) {
+      final Double outdoor = vutToCelsius(live.get(field));
       if (outdoor != null) {
         device.tempOutdoor = outdoor;
         break;
@@ -175,7 +175,7 @@ public final class SkyportPayload {
    * passed through, so an unexpected value shows up in logs rather than being silently
    * rewritten.
    */
-  static Integer toOpenApiMode(JsonNode raw) {
+  static Integer toOpenApiMode(final JsonNode raw) {
     return raw != null && raw.canConvertToInt() ? raw.asInt() : null;
   }
 
@@ -187,11 +187,11 @@ public final class SkyportPayload {
    * null so {@link io.github.chelin1974.daikinhome.Mapping#toCurrentState} falls back to the
    * requested mode instead of showing a wrong state.
    */
-  static Integer toOpenApiEquipmentStatus(JsonNode raw, JsonNode fanStatus) {
+  static Integer toOpenApiEquipmentStatus(final JsonNode raw, final JsonNode fanStatus) {
     if (raw == null || !raw.canConvertToInt()) {
       return null;
     }
-    boolean fanRunning = fanStatus != null && fanStatus.canConvertToInt() && fanStatus.asInt() != 0;
+    final var fanRunning = fanStatus != null && fanStatus.canConvertToInt() && fanStatus.asInt() != 0;
     return switch (raw.asInt()) {
       case SkyportEquipmentStatus.HEATING -> EquipmentStatus.HEAT;
       case SkyportEquipmentStatus.COOLING, SkyportEquipmentStatus.FREE_COOLING ->
@@ -208,11 +208,11 @@ public final class SkyportPayload {
    * <p>A thermostat without a humidity sensor reports 0. Real indoor air is never 0 %, so 0
    * is treated as "not reported" rather than shown in the Home app.
    */
-  static Double toHumidity(JsonNode raw) {
+  static Double toHumidity(final JsonNode raw) {
     if (raw == null || !raw.isNumber()) {
       return null;
     }
-    double value = raw.asDouble();
+    final var value = raw.asDouble();
     return value > 0 && value <= 100 ? value : null;
   }
 
@@ -225,22 +225,22 @@ public final class SkyportPayload {
    * VUT rounds to half degrees, which can close the gap, so the separation is re-applied in
    * VUT: the cool setpoint moves up rather than sending a pair the thermostat would refuse.
    */
-  public static Map<String, Object> toMspCommand(Map<String, Object> update) {
-    Object mode = update.get("mode");
-    Object heat = update.get("heatSetpoint");
-    Object cool = update.get("coolSetpoint");
+  public static Map<String, Object> toMspCommand(final Map<String, Object> update) {
+    final var mode = update.get("mode");
+    final var heat = update.get("heatSetpoint");
+    final var cool = update.get("coolSetpoint");
     if (!(mode instanceof Number) || !(heat instanceof Number) || !(cool instanceof Number)) {
       throw new IllegalArgumentException(
           "an msp update needs mode, heatSetpoint and coolSetpoint, got " + update);
     }
 
-    int heatVut = celsiusToVut(((Number) heat).doubleValue());
-    int coolVut = celsiusToVut(((Number) cool).doubleValue());
+    final var heatVut = celsiusToVut(((Number) heat).doubleValue());
+    var coolVut = celsiusToVut(((Number) cool).doubleValue());
     if (coolVut - heatVut < SETPOINT_DELTA_VUT) {
       coolVut = heatVut + SETPOINT_DELTA_VUT;
     }
 
-    int daikinMode = ((Number) mode).intValue();
+    var daikinMode = ((Number) mode).intValue();
     if (daikinMode == DaikinMode.EMERGENCY_HEAT) {
       // The Skyport msp command has no documented emergency-heat mode. Sending 4 risks a
       // rejected write or an undefined state on the thermostat; plain heat is the safe
@@ -248,7 +248,7 @@ public final class SkyportPayload {
       daikinMode = DaikinMode.HEAT;
     }
 
-    Map<String, Object> body = new LinkedHashMap<>();
+    final var body = new LinkedHashMap<String, Object>();
     body.put("mode", daikinMode);
     body.put("heatSP", heatVut);
     body.put("coolSP", coolVut);
@@ -257,14 +257,14 @@ public final class SkyportPayload {
 
   // ----------------------------------------------------------------- helpers
 
-  private static Optional<String> text(JsonNode node, String field) {
-    JsonNode value = node.get(field);
+  private static Optional<String> text(final JsonNode node, final String field) {
+    final var value = node.get(field);
     return value != null && value.isString() && !value.asString().isBlank()
         ? Optional.of(value.asString().trim())
         : Optional.empty();
   }
 
-  static String truncate(String value) {
+  static String truncate(final String value) {
     return value.length() > 300 ? value.substring(0, 300) + "..." : value;
   }
 }

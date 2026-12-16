@@ -20,7 +20,7 @@ class MappingTest {
 
   /** An auto-mode thermostat holding 20–24 °C with a 2 °C separation. */
   private static DaikinDevice base() {
-    DaikinDevice device = new DaikinDevice();
+    final var device = new DaikinDevice();
     device.mode = DaikinMode.AUTO;
     device.heatSetpoint = 20.0;
     device.coolSetpoint = 24.0;
@@ -31,8 +31,8 @@ class MappingTest {
     return device;
   }
 
-  private static DaikinDevice withEquipmentStatus(int status) {
-    DaikinDevice device = new DaikinDevice();
+  private static DaikinDevice withEquipmentStatus(final int status) {
+    final var device = new DaikinDevice();
     device.equipmentStatus = status;
     return device;
   }
@@ -70,7 +70,7 @@ class MappingTest {
 
     @Test
     void fallsBackToTheRequestedModeWhenEquipmentStatusIsAbsent() {
-      DaikinDevice cooling = new DaikinDevice();
+      final var cooling = new DaikinDevice();
       cooling.mode = DaikinMode.COOL;
       assertEquals(CurrentHeatingCoolingStateEnum.COOL, Mapping.toCurrentState(cooling));
       assertEquals(CurrentHeatingCoolingStateEnum.OFF, Mapping.toCurrentState(new DaikinDevice()));
@@ -83,16 +83,16 @@ class MappingTest {
 
     @Test
     void roundTripsTheFourModesHomeKitKnows() {
-      int[][] pairs = {
-        {TargetHeatingCoolingStateEnum.OFF.ordinal(), DaikinMode.OFF},
-        {TargetHeatingCoolingStateEnum.HEAT.ordinal(), DaikinMode.HEAT},
-        {TargetHeatingCoolingStateEnum.COOL.ordinal(), DaikinMode.COOL},
-        {TargetHeatingCoolingStateEnum.AUTO.ordinal(), DaikinMode.AUTO},
+      final int[][] pairs = {
+          {TargetHeatingCoolingStateEnum.OFF.ordinal(), DaikinMode.OFF},
+          {TargetHeatingCoolingStateEnum.HEAT.ordinal(), DaikinMode.HEAT},
+          {TargetHeatingCoolingStateEnum.COOL.ordinal(), DaikinMode.COOL},
+          {TargetHeatingCoolingStateEnum.AUTO.ordinal(), DaikinMode.AUTO},
       };
 
       for (int[] pair : pairs) {
-        TargetHeatingCoolingStateEnum homekit = TargetHeatingCoolingStateEnum.values()[pair[0]];
-        DaikinDevice device = new DaikinDevice();
+        final var homekit = TargetHeatingCoolingStateEnum.values()[pair[0]];
+        final var device = new DaikinDevice();
         device.mode = pair[1];
 
         assertEquals(pair[1], Mapping.toDaikinMode(homekit, null));
@@ -102,14 +102,14 @@ class MappingTest {
 
     @Test
     void showsEmergencyHeatAsHeat() {
-      DaikinDevice device = new DaikinDevice();
+      final var device = new DaikinDevice();
       device.mode = DaikinMode.EMERGENCY_HEAT;
       assertEquals(TargetHeatingCoolingStateEnum.HEAT, Mapping.toTargetState(device));
     }
 
     @Test
     void doesNotDowngradeEmergencyHeatWhenHeatIsReselected() {
-      DaikinDevice device = new DaikinDevice();
+      final var device = new DaikinDevice();
       device.mode = DaikinMode.EMERGENCY_HEAT;
       assertEquals(
           DaikinMode.EMERGENCY_HEAT,
@@ -118,7 +118,7 @@ class MappingTest {
 
     @Test
     void leavesEmergencyHeatWhenADifferentModeIsSelected() {
-      DaikinDevice device = new DaikinDevice();
+      final var device = new DaikinDevice();
       device.mode = DaikinMode.EMERGENCY_HEAT;
       assertEquals(
           DaikinMode.COOL, Mapping.toDaikinMode(TargetHeatingCoolingStateEnum.COOL, device));
@@ -131,11 +131,11 @@ class MappingTest {
 
     @Test
     void usesTheSetpointThatMatchesTheMode() {
-      DaikinDevice heating = base();
+      final DaikinDevice heating = base();
       heating.mode = DaikinMode.HEAT;
       assertEquals(20.0, Mapping.toTargetTemperature(heating));
 
-      DaikinDevice cooling = base();
+      final DaikinDevice cooling = base();
       cooling.mode = DaikinMode.COOL;
       assertEquals(24.0, Mapping.toTargetTemperature(cooling));
     }
@@ -144,14 +144,14 @@ class MappingTest {
     void reportsTheMidpointInAutoAndOffWhereHomeKitUsesThresholds() {
       assertEquals(22.0, Mapping.toTargetTemperature(base()));
 
-      DaikinDevice off = base();
+      final DaikinDevice off = base();
       off.mode = DaikinMode.OFF;
       assertEquals(22.0, Mapping.toTargetTemperature(off));
     }
 
     @Test
     void fallsBackToIndoorTemperatureWhenNoSetpointsAreReported() {
-      DaikinDevice device = new DaikinDevice();
+      final var device = new DaikinDevice();
       device.mode = DaikinMode.HEAT;
       device.tempIndoor = 19.4;
       assertEquals(19.4, Mapping.toTargetTemperature(device));
@@ -169,7 +169,7 @@ class MappingTest {
 
     @Test
     void substitutesDefaultsForAnImpossibleEnvelope() {
-      DaikinDevice device = new DaikinDevice();
+      final var device = new DaikinDevice();
       device.setpointMinimum = 30.0;
       device.setpointMaximum = 10.0;
       device.setpointDelta = 1.0;
@@ -178,7 +178,7 @@ class MappingTest {
 
     @Test
     void fallsBackToTheDaikinOneRangeWhenNothingIsReported() {
-      SetpointLimits limits = Mapping.getSetpointLimits(new DaikinDevice());
+      final var limits = Mapping.getSetpointLimits(new DaikinDevice());
       assertEquals(Mapping.DEFAULT_SETPOINT_MINIMUM, limits.minimum());
       assertEquals(Mapping.DEFAULT_SETPOINT_MAXIMUM, limits.maximum());
       assertEquals(Mapping.DEFAULT_SETPOINT_DELTA, limits.delta());
@@ -241,7 +241,7 @@ class MappingTest {
 
     @Test
     void protectsTheCoolSetpointWhenHeadingIntoCoolModeWithNoAnchor() {
-      DaikinDevice conflicting = base();
+      final DaikinDevice conflicting = base();
       conflicting.heatSetpoint = 24.0;
       conflicting.coolSetpoint = 24.0;
 
@@ -258,7 +258,7 @@ class MappingTest {
 
     @Test
     void worksFromAnEmptyDeviceUsingDefaults() {
-      MspUpdate update =
+      final var update =
           Mapping.buildMspUpdate(
               new DaikinDevice(), new Desired(DaikinMode.HEAT, 21.0, null), Anchor.HEAT);
 
@@ -276,7 +276,7 @@ class MappingTest {
 
     @Test
     void overlaysOnlyTheFieldsThatWereWritten() {
-      DaikinDevice merged = Mapping.applyDesired(base(), Desired.ofHeat(22.0));
+      final var merged = Mapping.applyDesired(base(), Desired.ofHeat(22.0));
       assertEquals(22.0, merged.heatSetpoint);
       assertEquals(24.0, merged.coolSetpoint);
       assertEquals(DaikinMode.AUTO, merged.mode);
@@ -284,14 +284,14 @@ class MappingTest {
 
     @Test
     void doesNotMutateThePolledState() {
-      DaikinDevice original = base();
+      final DaikinDevice original = base();
       Mapping.applyDesired(original, Desired.ofMode(DaikinMode.OFF));
       assertEquals(DaikinMode.AUTO, original.mode);
     }
 
     @Test
     void mergesLaterWritesOverEarlierOnes() {
-      Desired merged = Desired.ofHeat(20.0).merge(Desired.ofHeat(22.0)).merge(Desired.ofCool(26.0));
+      final var merged = Desired.ofHeat(20.0).merge(Desired.ofHeat(22.0)).merge(Desired.ofCool(26.0));
       assertEquals(22.0, merged.heatSetpoint());
       assertEquals(26.0, merged.coolSetpoint());
     }

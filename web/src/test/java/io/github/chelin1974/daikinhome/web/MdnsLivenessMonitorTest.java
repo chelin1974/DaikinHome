@@ -22,17 +22,17 @@ class MdnsLivenessMonitorTest {
     final List<Object> events = new ArrayList<>();
 
     @Override
-    public void publishEvent(Object event) {
+    public void publishEvent(final Object event) {
       events.add(event);
     }
 
     @Override
-    public void publishEvent(ApplicationEvent event) {
+    public void publishEvent(final ApplicationEvent event) {
       events.add(event);
     }
   }
 
-  private static DaikinHomeBridge bridge(Path dir) {
+  private static DaikinHomeBridge bridge(final Path dir) {
     return new DaikinHomeBridge(
         BridgeSettings.builder()
             .apiKey("key")
@@ -45,16 +45,16 @@ class MdnsLivenessMonitorTest {
 
   @Test
   @DisplayName("publishes LivenessState.BROKEN so a liveness probe fails and restarts the pod")
-  void publishesBrokenLiveness(@TempDir Path dir) {
-    RecordingPublisher publisher = new RecordingPublisher();
-    MdnsLivenessMonitor monitor = new MdnsLivenessMonitor(bridge(dir), publisher);
+  void publishesBrokenLiveness(@TempDir final Path dir) {
+    final var publisher = new RecordingPublisher();
+    final var monitor = new MdnsLivenessMonitor(bridge(dir), publisher);
 
     monitor.markBroken("JmDNS gave up recovering its mDNS responder");
 
     assertThat(publisher.events).hasSize(1);
     assertThat(publisher.events.get(0)).isInstanceOf(AvailabilityChangeEvent.class);
 
-    AvailabilityChangeEvent<?> event = (AvailabilityChangeEvent<?>) publisher.events.get(0);
+    final var event = (AvailabilityChangeEvent<?>) publisher.events.get(0);
     // Spring's LivenessStateHealthIndicator maps BROKEN to DOWN, which is what turns
     // /actuator/health/liveness into a 503 and gets the container restarted.
     assertThat(event.getState()).isEqualTo(LivenessState.BROKEN);
@@ -62,10 +62,10 @@ class MdnsLivenessMonitorTest {
 
   @Test
   @DisplayName("subscribes to the bridge so a real failure reaches it")
-  void subscribesToTheBridge(@TempDir Path dir) {
-    RecordingPublisher publisher = new RecordingPublisher();
-    DaikinHomeBridge bridge = bridge(dir);
-    MdnsLivenessMonitor monitor = new MdnsLivenessMonitor(bridge, publisher);
+  void subscribesToTheBridge(@TempDir final Path dir) {
+    final var publisher = new RecordingPublisher();
+    final DaikinHomeBridge bridge = bridge(dir);
+    final var monitor = new MdnsLivenessMonitor(bridge, publisher);
 
     monitor.subscribe();
 

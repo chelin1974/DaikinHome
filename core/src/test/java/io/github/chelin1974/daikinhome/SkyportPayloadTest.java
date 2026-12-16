@@ -23,11 +23,11 @@ class SkyportPayloadTest {
   private static final DaikinDeviceSummary SUMMARY =
       new DaikinDeviceSummary("dev-1", "Upstairs", null, null, "Home");
 
-  private static JsonNode json(String text) throws Exception {
+  private static JsonNode json(final String text) throws Exception {
     return MAPPER.readTree(text);
   }
 
-  private static DaikinDevice decode(String live) throws Exception {
+  private static DaikinDevice decode(final String live) throws Exception {
     return SkyportPayload.toDevice(SUMMARY, json(live));
   }
 
@@ -56,8 +56,8 @@ class SkyportPayloadTest {
     assertEquals(125, SkyportPayload.celsiusToVut(22.3)); // 124.6
     assertEquals(124, SkyportPayload.celsiusToVut(22.2)); // 124.4
     // 72 °F, the usual Home app value, survives the round trip within half a degree.
-    double seventyTwoF = (72 - 32) / 1.8;
-    int vut = SkyportPayload.celsiusToVut(seventyTwoF);
+    final var seventyTwoF = (72 - 32) / 1.8;
+    final var vut = SkyportPayload.celsiusToVut(seventyTwoF);
     assertEquals(72, Math.round((0.5 * vut - 40) * 1.8 + 32));
   }
 
@@ -105,7 +105,7 @@ class SkyportPayloadTest {
   @Test
   @DisplayName("a payload missing everything still decodes, so the bridge can use its defaults")
   void sparsePayload() throws Exception {
-    DaikinDevice device = decode("{}");
+    final DaikinDevice device = decode("{}");
     assertEquals("dev-1", device.id);
     assertEquals("Upstairs", device.name);
     assertNull(device.tempIndoor);
@@ -122,7 +122,7 @@ class SkyportPayloadTest {
   @Test
   @DisplayName("the msp command carries mode and VUT setpoints")
   void mspCommand() {
-    Map<String, Object> command =
+    final var command =
         SkyportPayload.toMspCommand(new Mapping.MspUpdate(DaikinMode.AUTO, 20.0, 24.0).toMap());
     assertEquals(Map.of("mode", 3, "heatSP", 120, "coolSP", 128), command);
   }
@@ -131,7 +131,7 @@ class SkyportPayloadTest {
   @DisplayName("half-degree rounding cannot close the heat/cool gap")
   void mspCommandKeepsSeparation() {
     // 1.1 °C apart in Celsius, but 21.24 rounds to 122 and 21.6 to 123: only 1 VUT apart.
-    Map<String, Object> command =
+    final var command =
         SkyportPayload.toMspCommand(new Mapping.MspUpdate(DaikinMode.AUTO, 21.24, 21.6).toMap());
     assertEquals(122, command.get("heatSP"));
     assertEquals(124, command.get("coolSP"));
@@ -140,7 +140,7 @@ class SkyportPayloadTest {
   @Test
   @DisplayName("emergency heat is sent as heat, which the msp command is known to accept")
   void mspCommandEmergencyHeat() {
-    Map<String, Object> command =
+    final var command =
         SkyportPayload.toMspCommand(
             new Mapping.MspUpdate(DaikinMode.EMERGENCY_HEAT, 20.0, 24.0).toMap());
     assertEquals(DaikinMode.HEAT, command.get("mode"));
@@ -156,7 +156,7 @@ class SkyportPayloadTest {
   @Test
   @DisplayName("the listing skips entries without an id and labels nameless ones")
   void summaries() throws Exception {
-    List<DaikinDeviceSummary> devices =
+    final var devices =
         SkyportPayload.toSummaries(
             json(
                 "[{\"_id\":\"a\",\"name\":\"Den\",\"locationName\":\"Home\"},"
