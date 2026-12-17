@@ -17,7 +17,7 @@
 # machine through ps. The file is removed on exit, including on error.
 set -euo pipefail
 
-CONFIG="daikin.config.json"
+CONFIG="data/daikin.config.json"
 NAMESPACE="daikin-home"
 NAME="daikin-home-credentials"
 DRY_RUN=false
@@ -26,7 +26,7 @@ usage() {
   cat <<'USAGE'
 usage: create-secret.sh [options]
 
-  --config <path>      configuration file to read (default: daikin.config.json)
+  --config <path>      configuration file to read (default: data/daikin.config.json)
   --namespace <name>   namespace to create the Secret in (default: daikin-home)
   --name <name>        Secret name (default: daikin-home-credentials)
   --dry-run            print the keys that would be set, and exit
