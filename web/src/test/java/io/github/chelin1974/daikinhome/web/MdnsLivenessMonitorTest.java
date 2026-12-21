@@ -48,6 +48,7 @@ class MdnsLivenessMonitorTest {
   void publishesBrokenLiveness(@TempDir final Path dir) {
     final var publisher = new RecordingPublisher();
     final var monitor = new MdnsLivenessMonitor(bridge(dir), publisher);
+    monitor.exit = status -> {};
 
     monitor.markBroken("JmDNS gave up recovering its mDNS responder");
 
@@ -58,6 +59,20 @@ class MdnsLivenessMonitorTest {
     // Spring's LivenessStateHealthIndicator maps BROKEN to DOWN, which is what turns
     // /actuator/health/liveness into a 503 and gets the container restarted.
     assertThat(event.getState()).isEqualTo(LivenessState.BROKEN);
+  }
+
+  @Test
+  @DisplayName("then exits with 70, so Docker and systemd restart it too, not only Kubernetes")
+  void exitsAfterMarkingBroken(@TempDir final Path dir) {
+    final var publisher = new RecordingPublisher();
+    final var monitor = new MdnsLivenessMonitor(bridge(dir), publisher);
+    final var exits = new ArrayList<Integer>();
+    monitor.exit = exits::add;
+
+    monitor.markBroken("JmDNS gave up recovering its mDNS responder");
+
+    assertThat(publisher.events).hasSize(1);
+    assertThat(exits).containsExactly(70);
   }
 
   @Test

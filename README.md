@@ -753,6 +753,11 @@ bridge.
 **Accessories show "No Response" after a restart** — the state file was lost or a different
 one is being used. Check `storagePath`.
 
+**Every accessory went "No Response" at once, with the bridge still running** — look in the
+log for `HomeKit advertisement is dead`. The bridge checks every minute that it still answers
+Bonjour queries for itself, and after three failures in a row it exits with status 70 so
+systemd, Docker or Kubernetes starts it afresh.
+
 ## Development
 
 ```bash
